@@ -175,6 +175,7 @@ td .sub{font-size:13px;color:var(--mute)}
         <div class="facet"><h3>Investor types</h3><div class="chips" id="pTypes"></div></div>
         <div class="facet"><h3>Extra keywords</h3><div class="chips" id="pKw"></div><input id="addKw" placeholder="Add a keyword and press Enter" style="margin-top:8px"></div>
         <div class="facet" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="pTicket">Ticket (£m)</label><input id="pTicket" type="number" min="0" step="0.5"></div><div><label for="pName">Save as deal</label><input id="pName" placeholder="Deal name"></div></div>
+        <div class="facet"><label for="pExclude">Company raising <span class="muted" style="font-weight:400">(its existing funders are hidden, so you only see new backers)</span></label><input id="pExclude" placeholder="e.g. Verto"></div>
         <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="runMatch">Find investors</button><button class="btn" id="saveDeal">Save deal</button></div>
       </div>
     </div>
@@ -411,7 +412,7 @@ const loaded={};function need(src){return loaded[src]||(loaded[src]=new Promise(
 function readDeal(text){const t=' '+text.toLowerCase().replace(/\s+/g,' ')+' ';const hit=o=>Object.entries(o).filter(([,ws])=>ws.some(w=>t.includes(w))).map(([k])=>k);const terms=[...new Set(Object.values(TAX.assets).flat().filter(w=>w.length>4&&t.includes(w)))].sort((a,b)=>t.split(b).length-t.split(a).length).slice(0,8);
   const geo=[...new Set(GEO.filter(g=>new RegExp('\\b'+g.toLowerCase().replace(/\./g,'\\.')+'\\b').test(t)).map(g=>({UK:'United Kingdom',England:'United Kingdom',Scotland:'United Kingdom',UAE:'United Arab Emirates',Dubai:'United Arab Emirates',USA:'United States',US:'United States'}[g]||g)))];
   let ticket=null;const m=text.match(/[£$€]\s?(\d+(?:\.\d+)?)\s?(m|mn|million|bn|billion)\b/i);if(m)ticket=+m[1]*(/b/i.test(m[2])?1000:1);
-  const types=hit(TAX.types);prof={assets:hit(TAX.assets),instr:hit(TAX.instr),geo,types:types.length?types:['Family office'],kw:terms,ticket};
+  const types=hit(TAX.types);const regs=REGIONS.filter(r=>t.includes(' '+r)).sort((a,b)=>t.split(b).length-t.split(a).length).slice(0,3);prof={assets:hit(TAX.assets),instr:hit(TAX.instr),geo,types:types.length?types:['Family office'],kw:[...new Set([...terms,...regs])],ticket};
   const name=0&&(text.match(/\b([A-Z][A-Za-z]+(?:\s[A-Z][A-Za-z]+){0,3})\s(?:Co-Investment|Fund|Programme|Opportunity)\b/)||[])[0];if(name&&!$('pName').value)$('pName').value=name;
   renderProf()}
 function renderProf(){const set=(id,key,all)=>{$(id).innerHTML=[...new Set([...prof[key],...(all||[])])].map(v=>`<button class="chip ${prof[key].includes(v)?'on':''}" data-k="${key}" data-v="${esc(v)}" type="button">${esc(v)}</button>`).join('')};
@@ -424,11 +425,14 @@ $('pTicket').addEventListener('input',e=>prof.ticket=e.target.value?+e.target.va
 const drop=$('drop');drop.onclick=()=>$('docIn').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('docIn').click()}};
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
 drop.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])takeFile(e.dataTransfer.files[0])});$('docIn').onchange=e=>e.target.files[0]&&takeFile(e.target.files[0]);
-async function takeFile(f){toast('Reading '+f.name+'…');$('pName').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');try{const t=await fileText(f);$('docText').value=t.slice(0,20000);readDeal(t);runMatch()}catch(err){fail(err)}}
+async function takeFile(f){toast('Reading '+f.name+'…');$('pName').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');$('pExclude').value=guessCompany($('pName').value);try{const t=await fileText(f);$('docText').value=t.slice(0,20000);readDeal(t);runMatch()}catch(err){fail(err)}}
 $('readDoc').onclick=()=>{const t=$('docText').value.trim();if(!t)return toast('Paste a summary or upload a file');readDeal(t);runMatch()};
+const GENERIC=new Set('brochure fact sheet factsheet deck pitch im information memorandum investment investor investors opportunity programme program plan product presentation document overview summary teaser homes home group ltd limited plc llp fund co the and of for uk final draft copy new v1 v2 v3 2024 2025 2026 2027'.split(' '));
+function guessCompany(n){const w=(n||'').split(/\s+/).filter(x=>x&&!GENERIC.has(x.toLowerCase())&&!/^\d+$/.test(x));return w.slice(0,2).join(' ')}
+const REGIONS=['south west','cornwall','devon','somerset','dorset','bristol','wiltshire','gloucestershire','south east','london','midlands','north west','north east','yorkshire','east anglia','wales','scotland','northern ireland'];
 let lastMatch=[];
 async function runMatch(){$('mRows').innerHTML='<p class="muted">Ranking investors…</p>';
-  const {data,error}=await sb.rpc('match_profile',{p_assets:prof.assets,p_instruments:prof.instr,p_geos:prof.geo,p_keywords:prof.kw,p_ticket_m:prof.ticket,p_types:prof.types,p_limit:200});if(error)return fail(error);
+  const {data,error}=await sb.rpc('match_profile',{p_assets:prof.assets,p_instruments:prof.instr,p_geos:prof.geo,p_keywords:prof.kw,p_ticket_m:prof.ticket,p_types:prof.types,p_exclude:$('pExclude').value.split(/[,;]/).map(x=>x.trim()).filter(x=>x.length>2),p_limit:200});if(error)return fail(error);
   lastMatch=data;const top=Math.max(1,...data.map(d=>d.score));$('mTitle').textContent=`${data.length} investors fit ${[...prof.assets.slice(0,3),...prof.instr.slice(0,2)].join(', ')||'this deal'}`;$('exportMatch').classList.remove('hide');
   $('mRows').innerHTML=data.map(d=>`<div class="res" data-id="${d.id}"><div class="score" style="background:hsl(${160*Math.max(.15,d.score/top)},62%,38%)">${Math.round(100*Math.max(0,d.score)/top)}</div><div><b>${esc(d.name)}</b> ${pill(d.status)}<div class="muted" style="font-size:13.5px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</div><div class="why">${(d.reasons||[]).map(r=>`<span>${esc(r)}</span>`).join('')}</div>${(d.evidence||[]).slice(0,3).map(e=>dealHtml(e,1)).join('')}</div></div>`).join('')||'<p class="muted">No matches yet.</p>'}
 $('runMatch').onclick=runMatch;$('mRows').addEventListener('click',e=>{const r=e.target.closest('.res');if(r)openFirm(+r.dataset.id)});
