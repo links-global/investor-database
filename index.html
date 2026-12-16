@@ -32,6 +32,7 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 .muted{color:var(--mute)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.deal{margin-top:8px;padding:8px 10px;border-left:3px solid #2f7d62;background:rgba(47,125,98,.07);border-radius:6px;font-size:13.5px;line-height:1.45}.deal a{color:#2f7d62;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -328,7 +329,7 @@ $('firmRows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]
 /* ---------- firm drawer ---------- */
 const arrStr=a=>(a||[]).join(', '),strArr=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
 async function openFirm(id){
-  const [{data:f,error},{data:cs},{data:logs},{data:prods}]=await Promise.all([sb.from('firms').select('*').eq('id',id).single(),sb.from('contacts').select('*').eq('firm_id',id).order('email',{nullsFirst:false}),sb.from('outreach').select('*,contacts(name),products(name)').eq('firm_id',id).order('happened_on',{ascending:false}),sb.from('products').select('id,name')]);
+  const [{data:f,error},{data:cs},{data:logs},{data:prods},{data:dls}]=await Promise.all([sb.from('firms').select('*').eq('id',id).single(),sb.from('contacts').select('*').eq('firm_id',id).order('email',{nullsFirst:false}),sb.from('outreach').select('*,contacts(name),products(name)').eq('firm_id',id).order('happened_on',{ascending:false}),sb.from('products').select('id,name'),sb.from('deals').select('*').eq('firm_id',id).order('year',{ascending:false,nullsFirst:false})]);
   if(error)return fail(error);
   const opt=(arr,v)=>arr.map(s=>`<option ${s===v?'selected':''}>${esc(s)}</option>`).join('');
   $('drawerIn').innerHTML=`
@@ -348,6 +349,7 @@ async function openFirm(id){
   <div style="margin-top:10px"><label for="eDeals">What they've backed</label><textarea id="eDeals">${esc(f.deal_history||'')}</textarea></div>
   <div style="margin-top:10px"><label for="eNotes">Notes</label><textarea id="eNotes">${esc(f.notes||'')}</textarea></div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="eSave">Save changes</button><span class="chips" style="align-items:center">${(f.segment||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</span></div>
+  <div class="sec"><h3>Deals they've backed <span class="muted" style="font-size:12.5px;font-weight:400">${(dls||[]).length?'from portfolio pages, press releases and deal news':'none researched yet'}</span></h3>${(dls||[]).map(d=>dealHtml(d)).join('')||'<p class="muted">No deals recorded yet. Ask Claude to research this firm, and its deals will be saved here.</p>'}</div>
   <div class="sec"><h3>Contacts <button class="btn" id="cAdd">Add contact</button></h3>
     <div id="cNew" class="hide stack" style="background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
       <div class="kv" style="margin:0"><div><label for="nName">Name</label><input id="nName"></div><div><label for="nTitle">Title</label><input id="nTitle"></div><div><label for="nEmail">Email</label><input id="nEmail" type="email"></div><div><label for="nLi">LinkedIn</label><input id="nLi"></div></div>
@@ -428,9 +430,10 @@ let lastMatch=[];
 async function runMatch(){$('mRows').innerHTML='<p class="muted">Ranking investors…</p>';
   const {data,error}=await sb.rpc('match_profile',{p_assets:prof.assets,p_instruments:prof.instr,p_geos:prof.geo,p_keywords:prof.kw,p_ticket_m:prof.ticket,p_types:prof.types,p_limit:200});if(error)return fail(error);
   lastMatch=data;const top=Math.max(1,...data.map(d=>d.score));$('mTitle').textContent=`${data.length} investors fit ${[...prof.assets.slice(0,3),...prof.instr.slice(0,2)].join(', ')||'this deal'}`;$('exportMatch').classList.remove('hide');
-  $('mRows').innerHTML=data.map(d=>`<div class="res" data-id="${d.id}"><div class="score" style="background:hsl(${160*Math.max(.15,d.score/top)},62%,38%)">${Math.round(100*Math.max(0,d.score)/top)}</div><div><b>${esc(d.name)}</b> ${pill(d.status)}<div class="muted" style="font-size:13.5px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</div><div class="why">${(d.reasons||[]).map(r=>`<span>${esc(r)}</span>`).join('')}</div></div></div>`).join('')||'<p class="muted">No matches yet.</p>'}
+  $('mRows').innerHTML=data.map(d=>`<div class="res" data-id="${d.id}"><div class="score" style="background:hsl(${160*Math.max(.15,d.score/top)},62%,38%)">${Math.round(100*Math.max(0,d.score)/top)}</div><div><b>${esc(d.name)}</b> ${pill(d.status)}<div class="muted" style="font-size:13.5px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</div><div class="why">${(d.reasons||[]).map(r=>`<span>${esc(r)}</span>`).join('')}</div>${(d.evidence||[]).slice(0,3).map(e=>dealHtml(e,1)).join('')}</div></div>`).join('')||'<p class="muted">No matches yet.</p>'}
 $('runMatch').onclick=runMatch;$('mRows').addEventListener('click',e=>{const r=e.target.closest('.res');if(r)openFirm(+r.dataset.id)});
-$('exportMatch').onclick=()=>download('matches.csv',lastMatch.map(d=>({fit:d.score,name:d.name,type:d.firm_type,country:d.country,website:d.domain,status:d.status,contacts_with_email:d.contacts,why:(d.reasons||[]).join('; ')})));
+$('exportMatch').onclick=()=>download('matches.csv',lastMatch.map(d=>({fit:d.score,name:d.name,type:d.firm_type,country:d.country,website:d.domain,status:d.status,contacts_with_email:d.contacts,why:(d.reasons||[]).join('; '),deals_backed:(d.evidence||[]).map(x=>x.counterparty+(x.year?' ('+x.year+')':'')+': '+(x.summary||'')).join(' | '),sources:(d.evidence||[]).map(x=>x.url).filter(Boolean).join(' ')})));
+function dealHtml(d,compact){const u=d.url||d.source_url;let host='';try{host=u?new URL(u).hostname.replace(/^www\./,''):''}catch(_){}return `<div class="deal"><b>${esc(d.counterparty)}</b>${d.year?` · ${d.year}`:''}${d.amount_m?` · £${num(d.amount_m)}m`:''}${d.role?` · <span class="muted">${esc(d.role)}</span>`:''}<div>${esc(d.summary||'')}${u?` <a href="${esc(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Source: ${esc(host)}</a>`:''}</div></div>`}
 $('saveDeal').onclick=async()=>{const n=$('pName').value.trim();if(!n)return toast('Give the deal a name');const {error}=await sb.from('products').upsert({name:n,summary:$('docText').value.slice(0,1000)||null,asset_classes:prof.assets,instruments:prof.instr,geographies:prof.geo,ticket_min_m:prof.ticket,ticket_max_m:prof.ticket},{onConflict:'name'});if(error)return fail(error);toast('Deal saved')};
 
 /* ---------- deals ---------- */
