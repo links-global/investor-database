@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links Capital Finder</title>
+<meta name="description" content="Links Global Partners' private investor database: family offices, private equity and real estate investors, matched to the deals we raise for.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1b2d;--ink2:#4a5a70;--mute:#8592a6;--line:#e3e8ef;--bg:#f5f7fa;--card:#fff;--side:#0b1626;--side2:#14233a;--acc:#11a683;--acc2:#0c8569;--accbg:#e3f6f0;--warn:#c7531b;--chip:#eef2f7;--r:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc2)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 14px;font-weight:600;min-height:40px}
+.btn:hover{border-color:#c9d2de}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;font-size:16px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 4px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);color:var(--ink2);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--accbg);color:var(--acc2)}
+.chip button{border:0;background:none;padding:0 0 0 2px;color:inherit;font-size:14px;line-height:1}
+.pill{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.pill.s-Emailed{background:#fff1e6;color:#b2541a}.pill.s-Data\ room{background:#e3f6f0;color:#0c8569}.pill.s-Meeting\ booked{background:#e6f0ff;color:#2556b8}.pill.s-In\ progress{background:#eef0ff;color:#4b45c2}.pill.s-Passed{background:#fde8e8;color:#b42323}.pill.s-Competitor{background:#f3e8fd;color:#7a32b8}
+.muted{color:var(--mute)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#login .art{background:var(--side);color:#dce6f2;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+#login .art h1{font-size:44px;line-height:1.05;color:#fff;max-width:520px}
+#login .art p{max-width:460px;color:#9fb0c6;font-size:17px}
+#login .net{position:absolute;inset:auto -80px -60px auto;width:520px;opacity:.9}
+#login .form{display:flex;align-items:center;justify-content:center;padding:32px}
+#login .box{width:100%;max-width:380px}
+#login .box h2{font-size:26px;margin-bottom:6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-family:"Inter Tight";font-size:17px;color:#fff}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-style:normal;color:#fff;font-size:15px}
+.stack>*+*{margin-top:12px}
+.msg{font-size:14px;padding:10px 12px;border-radius:9px;background:var(--accbg);color:var(--acc2)}
+.msg.err{background:#fde8e8;color:#b42323}
+@media(max-width:860px){#login{grid-template-columns:1fr}#login .art{padding:32px;min-height:auto}#login .art h1{font-size:32px}#login .net{display:none}}
+</style>
+<section id="login" class="hide">
+  <div class="art">
+    <div class="logo"><i>L</i>Links Capital Finder</div>
+    <div>
+      <h1>Find the right backer for every deal.</h1>
+      <p>Family offices, private equity and real estate investors worldwide, with who they've backed and who to call. Upload a fact sheet and see who fits.</p>
+    </div>
+    <p style="font-size:13px">Links Global Partners · internal use only</p>
+    <svg class="net" viewBox="0 0 520 420" aria-hidden="true"><g fill="none" stroke="#1f3655" stroke-width="1.2"><path d="M60 300 L180 210 L300 260 L420 150 L480 300 L300 260 M180 210 L250 90 L420 150 M60 300 L140 390 L300 260 L380 380 L480 300"/></g><g fill="#11a683"><circle cx="180" cy="210" r="7"/><circle cx="420" cy="150" r="9"/><circle cx="300" cy="260" r="12"/></g><g fill="#33507a"><circle cx="60" cy="300" r="5"/><circle cx="250" cy="90" r="6"/><circle cx="480" cy="300" r="6"/><circle cx="140" cy="390" r="5"/><circle cx="380" cy="380" r="6"/></g></svg>
+  </div>
+  <div class="form">
+    <form class="box stack" id="loginForm">
+      <h2>Sign in</h2>
+      <p class="muted" style="margin:0">Use your @linksglobalpartners.com email.</p>
+      <div><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required placeholder="name@linksglobalpartners.com"></div>
+      <div><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"></div>
+      <button class="btn pri" style="width:100%" id="lIn">Sign in</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" id="lUp" style="flex:1">Create account</button>
+        <button type="button" class="btn" id="lLink" style="flex:1">Email me a sign-in link</button>
+      </div>
+      <div id="lMsg" class="msg hide" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<style>
+#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+nav.side{background:var(--side);color:#c6d3e3;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+nav.side .logo{margin:0 6px 22px}
+nav.side a{display:flex;align-items:center;gap:10px;color:#c6d3e3;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:500}
+nav.side a:hover{background:var(--side2)}
+nav.side a.on{background:var(--side2);color:#fff}
+nav.side a.on svg{color:var(--acc)}
+nav.side svg{width:18px;height:18px;flex:none}
+nav.side .foot{margin-top:auto;font-size:12.5px;color:#7f93ad;padding:10px 12px}
+nav.side .foot button{background:none;border:0;color:#c6d3e3;padding:4px 0;font-weight:600}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.top h1{font-size:30px}
+.top p{margin:4px 0 0;color:var(--ink2)}
+@media(max-width:860px){#app{grid-template-columns:1fr}nav.side{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:10px;z-index:20;gap:2px}nav.side .logo,nav.side .foot{display:none}nav.side a{padding:8px 10px;white-space:nowrap;font-size:14px}main{padding:18px 14px 60px}.top h1{font-size:24px}}
+</style>
+<div id="app" class="hide">
+  <nav class="side" aria-label="Main">
+    <div class="logo"><i>L</i>Capital Finder</div>
+    <a href="#firms" data-v="firms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Investors</a>
+    <a href="#match" data-v="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h6l2-5 2 10 2-5h4"/></svg>Match a deal</a>
+    <a href="#contacts" data-v="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>Contacts</a>
+    <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
+    <a href="#deals" data-v="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM9 7V4h6v3"/></svg>Our deals</a>
+    <a href="#import" data-v="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Import</a>
+    <div class="foot"><div id="whoami"></div><button id="signOut">Sign out</button></div>
+  </nav>
+  <main>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font:700 26px/1.1 "Inter Tight";letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--ink2)}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:14px}
+.bar .q{position:relative}
+.bar .q svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;color:var(--mute)}
+.bar .q input{padding-left:38px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:12.5px;font-weight:600;color:var(--ink2);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafbfd;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #eef1f5;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f8fafc}
+td .nm{font-weight:600}
+td .sub{font-size:13px;color:var(--mute)}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:14px;color:var(--ink2);gap:10px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:1000px){.bar{grid-template-columns:1fr 1fr}.bar .q{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){table{font-size:13px}.stack-t thead{display:none}.stack-t tr{display:grid;padding:8px 4px;border-bottom:1px solid #eef1f5}.stack-t td{border:0;padding:3px 10px}.stack-t td.opt{display:none}}
+</style>
+<section id="v-firms" class="view">
+  <div class="top"><div><h1>Investors</h1><p>Family offices, private equity, real estate and impact investors worldwide.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="exportFirms">Export CSV</button><button class="btn pri" id="addFirm">Add investor</button></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <div class="q"><label for="fq">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fq" type="search" placeholder="Name, website, deal history, notes…"></div>
+    <div><label for="fType">Type</label><select id="fType"><option value="">All types</option></select></div>
+    <div><label for="fCountry">Country</label><select id="fCountry"><option value="">All countries</option></select></div>
+    <div><label for="fSeg">List</label><select id="fSeg"><option value="">All lists</option></select></div>
+    <div><label for="fStatus">Status</label><select id="fStatus"><option value="">Any status</option></select></div>
+    <div><label for="fContacts" style="white-space:nowrap">With email</label><select id="fContacts"><option value="">Any</option><option value="1">Has a contact email</option></select></div>
+  </div>
+  <div class="tbl"><table class="stack-t"><thead><tr><th>Investor</th><th>Type</th><th>Location</th><th class="opt">Size</th><th>Status</th><th class="opt">Lists</th></tr></thead><tbody id="firmRows"></tbody></table>
+    <div class="pager"><span id="firmCount"></span><span><button class="btn" id="prev">Previous</button> <button class="btn" id="next">Next</button></span></div></div>
+</section>
+
+<style>
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.drop{border:2px dashed #cdd6e2;border-radius:var(--r);padding:26px 18px;text-align:center;background:#fafcfe;cursor:pointer}
+.drop.over{border-color:var(--acc);background:var(--accbg)}
+.drop b{display:block;font-size:16px;margin-bottom:4px}
+.facet{margin-top:14px}
+.facet h3{font-size:14px;margin-bottom:6px}
+.res{display:flex;gap:14px;padding:14px 0;border-top:1px solid #eef1f5;cursor:pointer}
+.res:first-child{border-top:0}
+.score{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 15px "Inter Tight";color:#fff;background:var(--acc)}
+.res .why{font-size:13.5px;color:var(--ink2);margin-top:3px}
+.res .why span+span::before{content:" · ";color:var(--mute)}
+@media(max-width:1000px){.match{grid-template-columns:1fr}}
+</style>
+<section id="v-match" class="view hide">
+  <div class="top"><div><h1>Match a deal</h1><p>Drop in a fact sheet or brochure. We read it, build the deal profile and rank every investor in the database against it.</p></div></div>
+  <div class="match">
+    <div class="panel">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a deal document"><b>Drop a PDF, Word or text file</b><span class="muted">or click to choose · stays in your browser</span><input id="docIn" type="file" accept=".pdf,.docx,.txt,.md" class="hide"></div>
+      <div style="margin-top:12px"><label for="docText">Or paste the deal summary</label><textarea id="docText" placeholder="e.g. Raising a £20m equity position in a UK home purchase plan programme…"></textarea></div>
+      <button class="btn" id="readDoc" style="margin-top:8px">Read deal</button>
+      <div id="profile" class="hide">
+        <div class="facet"><h3>Asset classes</h3><div class="chips" id="pAssets"></div></div>
+        <div class="facet"><h3>Instrument</h3><div class="chips" id="pInstr"></div></div>
+        <div class="facet"><h3>Geography</h3><div class="chips" id="pGeo"></div></div>
+        <div class="facet"><h3>Investor types</h3><div class="chips" id="pTypes"></div></div>
+        <div class="facet"><h3>Extra keywords</h3><div class="chips" id="pKw"></div><input id="addKw" placeholder="Add a keyword and press Enter" style="margin-top:8px"></div>
+        <div class="facet" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="pTicket">Ticket (£m)</label><input id="pTicket" type="number" min="0" step="0.5"></div><div><label for="pName">Save as deal</label><input id="pName" placeholder="Deal name"></div></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="runMatch">Find investors</button><button class="btn" id="saveDeal">Save deal</button></div>
+      </div>
+    </div>
+    <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:18px" id="mTitle">Best-fit investors</h2><button class="btn hide" id="exportMatch">Export CSV</button></div>
+      <div id="mRows"><p class="muted">Results appear here once a deal is read.</p></div></div>
+  </div>
+</section>
+
+<section id="v-contacts" class="view hide">
+  <div class="top"><div><h1>Contacts</h1><p>Decision-makers at the investors, with verified emails where we have them.</p></div><button class="btn" id="exportContacts">Export CSV</button></div>
+  <div class="bar" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)">
+    <div class="q"><label for="cq">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="Name, firm, title, email…"></div>
+    <div><label for="cStatus">Status</label><select id="cStatus"><option value="">Any status</option></select></div>
+    <div><label for="cEmail">Email</label><select id="cEmail"><option value="">Any</option><option value="1">Has email</option></select></div>
+  </div>
+  <div class="tbl"><table class="stack-t"><thead><tr><th>Name</th><th>Firm</th><th>Email</th><th>Status</th></tr></thead><tbody id="contactRows"></tbody></table>
+    <div class="pager"><span id="contactCount"></span><span><button class="btn" id="cprev">Previous</button> <button class="btn" id="cnext">Next</button></span></div></div>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:#edf1f6;border-radius:var(--r);padding:10px;min-height:120px}
+.col h3{font-size:13.5px;display:flex;justify-content:space-between;margin:2px 4px 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.card b{display:block;font-size:14px}
+.card span{font-size:12.5px;color:var(--mute)}
+</style>
+<section id="v-pipeline" class="view hide">
+  <div class="top"><div><h1>Pipeline</h1><p>Every investor we're talking to, by stage. Open one to move it on.</p></div></div>
+  <div class="board" id="board"></div>
+</section>
+
+<section id="v-deals" class="view hide">
+  <div class="top"><div><h1>Our deals</h1><p>Products we raise for. Open one to rank investors against it.</p></div><button class="btn pri" id="newDeal">New deal</button></div>
+  <div id="dealList" class="stack"></div>
+</section>
+
+<section id="v-import" class="view hide">
+  <div class="top"><div><h1>Import</h1><p>Add investors or contacts from a CSV file. Duplicates are matched on website or email and skipped.</p></div></div>
+  <div class="panel stack" style="max-width:760px">
+    <p style="margin:0">Columns we recognise for <b>investors</b>: name, website, type, country, city, employees, linkedin, notes, deal history. For <b>contacts</b>: name, firm, website, title, email, linkedin.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+      <div style="flex:1"><label for="impKind">What's in the file</label><select id="impKind"><option value="firms">Investors</option><option value="contacts">Contacts</option></select></div>
+      <div style="flex:2"><label for="impList">Add to list</label><input id="impList" placeholder="e.g. Conference Jan 2027"></div>
+    </div>
+    <input id="impFile" type="file" accept=".csv">
+    <button class="btn pri" id="impGo">Import</button>
+    <div id="impMsg" class="msg hide"></div>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<style>
+.drawer{position:fixed;inset:0;background:rgba(11,22,38,.35);display:flex;justify-content:flex-end;z-index:50}
+.drawer .in{background:#fff;width:min(640px,100%);height:100%;overflow-y:auto;padding:24px;box-shadow:-10px 0 40px rgba(0,0,0,.12)}
+.drawer h2{font-size:24px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.sec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.sec h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.person{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5}
+.person:last-child{border:0}
+.copy{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12.5px;font-weight:600}
+.log{font-size:14px;padding:8px 0;border-bottom:1px solid #eef1f5}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60}
+</style>
+<div id="drawer" class="drawer hide" role="dialog" aria-modal="true"><div class="in" id="drawerIn"></div></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+{
+const SB_URL='https://mufmcxwekkpwwhbnlqgo.supabase.co', SB_KEY='sb_publishable_C_peVCxN8lEcohdvde52iQ_KD8RUyEJ', DOMAIN='@linksglobalpartners.com';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUSES=['Not contacted','Emailed','In progress','Meeting booked','Data room','Passed','Existing relationship','Competitor'];
+const BOARD=['Emailed','In progress','Meeting booked','Data room','Existing relationship','Passed'];
+const PAGE=50; let fPage=0,cPage=0,stats=null,me=null;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hide'),2600)};
+const num=n=>n==null?'':Number(n).toLocaleString('en-GB');
+const pill=s=>`<span class="pill s-${esc(s)}">${esc(s)}</span>`;
+const debounce=(f,ms=250)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+const fail=e=>{console.error(e);toast(e?.message||'Something went wrong')};
+
+/* ---------- auth ---------- */
+const lmsg=(t,err)=>{const m=$('lMsg');m.textContent=t;m.className='msg'+(err?' err':'');};
+const okEmail=e=>e.toLowerCase().endsWith(DOMAIN);
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('lEmail').value.trim(),password=$('lPass').value;
+  if(!okEmail(email))return lmsg('Please use your'+DOMAIN+' email.',1);
+  if(!password)return lmsg('Enter your password, or use the sign-in link.',1);
+  const {error}=await sb.auth.signInWithPassword({email,password}); if(error)lmsg(error.message.includes('confirmed')?'Please confirm your email first: check your inbox for the link from Supabase.':error.message,1)});
+$('lUp').onclick=async()=>{const email=$('lEmail').value.trim(),password=$('lPass').value;
+  if(!okEmail(email))return lmsg('Please use your'+DOMAIN+' email.',1);
+  if(password.length<8)return lmsg('Choose a password of at least 8 characters.',1);
+  const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error)return lmsg(error.message,1);
+  lmsg(data.session?'Account created.':'Check your inbox and click the confirmation link, then come back here and sign in.')};
+$('lLink').onclick=async()=>{const email=$('lEmail').value.trim();if(!okEmail(email))return lmsg('Please use your'+DOMAIN+' email.',1);
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  lmsg(error?error.message:'Sign-in link sent. Open it on this device.',!!error)};
+$('signOut').onclick=()=>sb.auth.signOut();
+sb.auth.onAuthStateChange((_e,s)=>show(s));
+sb.auth.getSession().then(({data})=>show(data.session));
+let booted=false;
+function show(s){me=s?.user||null;const ok=me&&okEmail(me.email||'');
+  $('login').classList.toggle('hide',!!ok);$('app').classList.toggle('hide',!ok);
+  if(me&&!ok){lmsg('This app is for Links Global Partners staff only.',1);sb.auth.signOut();}
+  if(ok){$('whoami').textContent=me.email;if(!booted){booted=true;boot()}}}
+
+/* ---------- routing ---------- */
+const views=['firms','match','contacts','pipeline','deals','import'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'firms';
+  views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  ({firms:loadFirms,contacts:loadContacts,pipeline:loadBoard,deals:loadDeals})[v]?.();}
+addEventListener('hashchange',route);
+
+async function boot(){
+  STATUSES.forEach(s=>{$('fStatus').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`);$('cStatus').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`)});
+  await loadStats();route();}
+
+async function loadStats(){const {data,error}=await sb.rpc('db_stats');if(error)return fail(error);stats=data;
+  $('stats').innerHTML=[['Investors',num(data.firms)],['Contacts',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  const fill=(id,arr)=>{const el=$(id),cur=el.value;el.length=1;arr.forEach(x=>el.insertAdjacentHTML('beforeend',`<option>${esc(x)}</option>`));el.value=cur};
+  fill('fType',Object.keys(data.by_type||{}));fill('fCountry',data.country_list||[]);fill('fSeg',data.segments||[]);}
+
+/* ---------- firms ---------- */
+function firmQuery(sel,count){let q=sb.from('firms').select(sel,count?{count:'exact'}:undefined);
+  const t=$('fq').value.trim().replace(/[,()%]/g,' ');
+  if(t)q=q.or(['name','domain','why_fit','deal_history','notes','city'].map(c=>`${c}.ilike.%${t}%`).join(','));
+  if($('fType').value)q=q.eq('firm_type',$('fType').value);
+  if($('fCountry').value)q=q.eq('country',$('fCountry').value);
+  if($('fSeg').value)q=q.contains('segment',[$('fSeg').value]);
+  if($('fStatus').value)q=q.eq('status',$('fStatus').value);
+  return q}
+async function loadFirms(){
+  let q=firmQuery('id,name,domain,firm_type,country,city,employees,status,priority,segment,deal_history,contacts(count)',true);
+  if($('fContacts').value)q=sb.from('firms').select('id,name,domain,firm_type,country,city,employees,status,priority,segment,deal_history,contacts!inner(count)',{count:'exact'}).not('contacts.email','is',null);
+  q=q.order('priority',{ascending:true,nullsFirst:false}).order('deal_history',{ascending:true,nullsFirst:false}).order('name').range(fPage*PAGE,fPage*PAGE+PAGE-1);
+  const {data,count,error}=await q;if(error)return fail(error);
+  $('firmRows').innerHTML=data.map(f=>`<tr data-id="${f.id}"><td><div class="nm">${esc(f.name)}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}</div><div class="sub">${esc(f.domain||'')}${f.contacts?.[0]?.count?` · ${f.contacts[0].count} contact${f.contacts[0].count>1?'s':''}`:''}</div></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${pill(f.status)}</td><td class="opt"><div class="chips">${(f.segment||[]).slice(0,2).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></td></tr>`).join('')||`<tr><td colspan="6" class="muted">No investors match. Try fewer filters.</td></tr>`;
+  $('firmCount').textContent=`${num(fPage*PAGE+1)}–${num(fPage*PAGE+data.length)} of ${num(count)}`;
+  $('prev').disabled=fPage===0;$('next').disabled=(fPage+1)*PAGE>=count;}
+const refF=()=>{fPage=0;loadFirms()};
+$('fq').addEventListener('input',debounce(refF));['fType','fCountry','fSeg','fStatus','fContacts'].forEach(i=>$(i).addEventListener('change',refF));
+$('prev').onclick=()=>{fPage--;loadFirms()};$('next').onclick=()=>{fPage++;loadFirms()};
+$('firmRows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)openFirm(+r.dataset.id)});
+
+/* ---------- firm drawer ---------- */
+const arrStr=a=>(a||[]).join(', '),strArr=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+async function openFirm(id){
+  const [{data:f,error},{data:cs},{data:logs},{data:prods}]=await Promise.all([sb.from('firms').select('*').eq('id',id).single(),sb.from('contacts').select('*').eq('firm_id',id).order('email',{nullsFirst:false}),sb.from('outreach').select('*,contacts(name),products(name)').eq('firm_id',id).order('happened_on',{ascending:false}),sb.from('products').select('id,name')]);
+  if(error)return fail(error);
+  const opt=(arr,v)=>arr.map(s=>`<option ${s===v?'selected':''}>${esc(s)}</option>`).join('');
+  $('drawerIn').innerHTML=`
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h2>${esc(f.name)}</h2><p class="muted" style="margin:4px 0 0">${esc([f.firm_type,[f.city,f.country].filter(Boolean).join(', '),f.employees?num(f.employees)+' staff':''].filter(Boolean).join(' · '))}</p>
+  <p style="margin:6px 0 0">${f.domain?`<a href="https://${esc(f.domain)}" target="_blank" rel="noopener">${esc(f.domain)}</a>`:''}${f.linkedin?` · <a href="${esc(f.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</p></div><button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <div class="kv">
+    <div><label for="eStatus">Status</label><select id="eStatus">${opt(STATUSES,f.status)}</select></div>
+    <div><label for="ePri">Priority</label><select id="ePri">${opt(['','A','B','C','Watch'],f.priority||'')}</select></div>
+    <div><label for="eType">Type</label><input id="eType" value="${esc(f.firm_type||'')}"></div>
+    <div><label for="eTicket">Ticket range (£m)</label><div style="display:flex;gap:6px"><input id="eTmin" type="number" placeholder="Min" value="${f.ticket_min_m??''}"><input id="eTmax" type="number" placeholder="Max" value="${f.ticket_max_m??''}"></div></div>
+    <div><label for="eAssets">Asset classes</label><input id="eAssets" value="${esc(arrStr(f.asset_classes))}" placeholder="UK residential, Private credit"></div>
+    <div><label for="eInstr">Instruments</label><input id="eInstr" value="${esc(arrStr(f.instruments))}" placeholder="Equity, Mezzanine"></div>
+    <div><label for="eGeo">Invests in</label><input id="eGeo" value="${esc(arrStr(f.geographies))}" placeholder="UK, Europe"></div>
+    <div><label for="eTags">Tags</label><input id="eTags" value="${esc(arrStr(f.tags))}"></div>
+  </div>
+  <div><label for="eWhy">Why they fit</label><textarea id="eWhy">${esc(f.why_fit||'')}</textarea></div>
+  <div style="margin-top:10px"><label for="eDeals">What they've backed</label><textarea id="eDeals">${esc(f.deal_history||'')}</textarea></div>
+  <div style="margin-top:10px"><label for="eNotes">Notes</label><textarea id="eNotes">${esc(f.notes||'')}</textarea></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="eSave">Save changes</button><span class="chips" style="align-items:center">${(f.segment||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</span></div>
+  <div class="sec"><h3>Contacts <button class="btn" id="cAdd">Add contact</button></h3>
+    <div id="cNew" class="hide stack" style="background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
+      <div class="kv" style="margin:0"><div><label for="nName">Name</label><input id="nName"></div><div><label for="nTitle">Title</label><input id="nTitle"></div><div><label for="nEmail">Email</label><input id="nEmail" type="email"></div><div><label for="nLi">LinkedIn</label><input id="nLi"></div></div>
+      <button class="btn pri" id="nSave">Save contact</button></div>
+    ${(cs||[]).map(c=>`<div class="person"><div><b>${esc(c.name)}</b><div class="muted" style="font-size:13.5px">${esc(c.title||'')}</div>${c.email?`<div style="font-size:14px">${esc(c.email)}${c.email_confidence?` <span class="muted">(${esc(c.email_confidence)})</span>`:''}</div>`:''}</div><div style="display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end">${pill(c.status)}${c.email?`<button class="copy" data-copy="${esc(c.email)}">Copy email</button>`:''}${c.linkedin?`<a class="copy" href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</div></div>`).join('')||'<p class="muted">No contacts yet.</p>'}
+  </div>
+  <div class="sec"><h3>Activity</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="oProd" aria-label="Deal"><option value="">Deal (optional)</option>${(prods||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select id="oChan" aria-label="Channel"><option>Email</option><option>Call</option><option>Meeting</option><option>LinkedIn</option><option>Intro</option></select></div>
+    <input id="oNote" placeholder="What happened? e.g. Sent teaser, asked for data room" style="margin-top:8px">
+    <button class="btn" id="oAdd" style="margin-top:8px">Log activity</button>
+    <div style="margin-top:8px">${(logs||[]).map(l=>`<div class="log"><b>${esc(new Date(l.happened_on).toLocaleDateString('en-GB'))}</b> · ${esc(l.channel||'')}${l.products?` · ${esc(l.products.name)}`:''}${l.contacts?` · ${esc(l.contacts.name)}`:''}<div>${esc(l.notes||'')}</div></div>`).join('')||'<p class="muted">Nothing logged yet.</p>'}</div>
+  </div>`;
+  $('drawer').classList.remove('hide');
+  $('eSave').onclick=async()=>{const u={status:$('eStatus').value,priority:$('ePri').value||null,firm_type:$('eType').value||null,ticket_min_m:$('eTmin').value||null,ticket_max_m:$('eTmax').value||null,asset_classes:strArr($('eAssets').value),instruments:strArr($('eInstr').value),geographies:strArr($('eGeo').value),tags:strArr($('eTags').value),why_fit:$('eWhy').value||null,deal_history:$('eDeals').value||null,notes:$('eNotes').value||null};
+    const {error}=await sb.from('firms').update(u).eq('id',id);if(error)return fail(error);toast('Saved');loadFirms();};
+  $('cAdd').onclick=()=>$('cNew').classList.toggle('hide');
+  $('nSave').onclick=async()=>{if(!$('nName').value.trim())return toast('Add a name');const {error}=await sb.from('contacts').insert({firm_id:id,name:$('nName').value.trim(),title:$('nTitle').value||null,email:$('nEmail').value||null,linkedin:$('nLi').value||null,source:me.email});if(error)return fail(error);toast('Contact added');openFirm(id)};
+  $('oAdd').onclick=async()=>{const {error}=await sb.from('outreach').insert({firm_id:id,product_id:$('oProd').value||null,channel:$('oChan').value,notes:$('oNote').value||null});if(error)return fail(error);
+    if(f.status==='Not contacted')await sb.from('firms').update({status:'Emailed'}).eq('id',id);toast('Logged');openFirm(id)};
+}
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const c=e.target.closest('[data-copy]');if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy))});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').classList.add('hide')});
+$('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Add investor</h2><button class="btn ghost" data-close aria-label="Close">✕</button></div><div class="kv"><div><label for="aName">Name</label><input id="aName"></div><div><label for="aDom">Website</label><input id="aDom" placeholder="example.com"></div><div><label for="aType">Type</label><input id="aType" placeholder="Family office"></div><div><label for="aCountry">Country</label><input id="aCountry"></div></div><div><label for="aDeals">What they've backed</label><textarea id="aDeals"></textarea></div><button class="btn pri" id="aSave" style="margin-top:12px">Add</button>`;$('drawer').classList.remove('hide');
+  $('aSave').onclick=async()=>{const n=$('aName').value.trim();if(!n)return toast('Add a name');const {data,error}=await sb.from('firms').insert({name:n,domain:$('aDom').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,'')||null,firm_type:$('aType').value||null,country:$('aCountry').value||null,deal_history:$('aDeals').value||null,segment:['Added by team'],source:me.email}).select('id').single();if(error)return fail(error);toast('Added');loadStats();openFirm(data.id)}};
+
+/* ---------- CSV export ---------- */
+function download(name,rows){const csv=Papa.unparse(rows);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+$('exportFirms').onclick=async()=>{toast('Preparing export…');const out=[];for(let p=0;p<40;p++){const {data,error}=await firmQuery('name,domain,firm_type,country,city,employees,status,priority,segment,why_fit,deal_history,linkedin').order('name').range(p*1000,p*1000+999);if(error)return fail(error);out.push(...data.map(f=>({...f,segment:arrStr(f.segment)})));if(data.length<1000)break}download('investors.csv',out)};
+
+/* ---------- contacts ---------- */
+async function loadContacts(){let q=sb.from('contacts').select('id,name,title,email,email_confidence,status,linkedin,firm_id,firms(name,country)',{count:'exact'});
+  const t=$('cq').value.trim().replace(/[,()%]/g,' ');if(t)q=q.or(['name','title','email'].map(c=>`${c}.ilike.%${t}%`).join(','));
+  if($('cStatus').value)q=q.eq('status',$('cStatus').value);if($('cEmail').value)q=q.not('email','is',null);
+  const {data,count,error}=await q.order('name').range(cPage*PAGE,cPage*PAGE+PAGE-1);if(error)return fail(error);
+  $('contactRows').innerHTML=data.map(c=>`<tr data-firm="${c.firm_id??''}"><td><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.title||'')}</div></td><td>${esc(c.firms?.name||'')}<div class="sub">${esc(c.firms?.country||'')}</div></td><td>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}">Copy</button>`:'<span class="muted">None</span>'}</td><td>${pill(c.status)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No contacts match.</td></tr>';
+  $('contactCount').textContent=`${num(cPage*PAGE+(data.length?1:0))}–${num(cPage*PAGE+data.length)} of ${num(count)}`;$('cprev').disabled=cPage===0;$('cnext').disabled=(cPage+1)*PAGE>=count}
+const refC=()=>{cPage=0;loadContacts()};$('cq').addEventListener('input',debounce(refC));['cStatus','cEmail'].forEach(i=>$(i).addEventListener('change',refC));
+$('cprev').onclick=()=>{cPage--;loadContacts()};$('cnext').onclick=()=>{cPage++;loadContacts()};
+$('contactRows').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.stopPropagation();return navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy))}const r=e.target.closest('tr[data-firm]');if(r&&r.dataset.firm)openFirm(+r.dataset.firm)});
+$('exportContacts').onclick=async()=>{const out=[];for(let p=0;p<40;p++){const {data,error}=await sb.from('contacts').select('name,title,email,email_confidence,status,linkedin,firms(name,domain,country)').order('name').range(p*1000,p*1000+999);if(error)return fail(error);out.push(...data.map(c=>({name:c.name,title:c.title,email:c.email,confidence:c.email_confidence,status:c.status,linkedin:c.linkedin,firm:c.firms?.name,website:c.firms?.domain,country:c.firms?.country})));if(data.length<1000)break}download('contacts.csv',out)};
+
+/* ---------- pipeline ---------- */
+async function loadBoard(){const {data,error}=await sb.from('firms').select('id,name,country,firm_type,status').in('status',BOARD).order('updated_at',{ascending:false}).limit(1000);if(error)return fail(error);
+  $('board').innerHTML=BOARD.map(s=>{const it=data.filter(f=>f.status===s);return `<div class="col"><h3>${esc(s)}<span class="muted">${it.length}</span></h3>${it.map(f=>`<div class="card" data-id="${f.id}"><b>${esc(f.name)}</b><span>${esc([f.firm_type,f.country].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`}).join('')}
+$('board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openFirm(+c.dataset.id)});
+
+/* ---------- deal reading (runs in the browser) ---------- */
+const TAX={assets:{'UK residential':['uk residential','uk housing','residential property','homes','housing','new-build','new build'],'Home purchase plans':['home purchase plan','hpp','rent to own','rent-to-own','rent to buy','rent-to-buy','shared ownership','first-time buyer','first time buyer'],'Build to rent':['build to rent','build-to-rent','btr','single family rental','single-family rental','private rented'],'Commercial real estate':['office','logistics','industrial property','retail park','commercial real estate','commercial property'],'Private credit':['private credit','direct lending','bridging','loan book','senior secured','lending platform','debt fund'],'Infrastructure':['infrastructure','toll road','utilities'],'Renewable energy':['solar','wind farm','renewable','battery storage','energy transition'],'Hospitality':['hotel','hospitality','serviced apartment'],'Healthcare':['healthcare','care home','medical'],'Student housing':['student accommodation','pbsa','student housing'],'Venture / fintech':['fintech','platform','series a','seed round','startup','start-up'],'Agriculture':['farmland','agriculture','vineyard'],'Islamic finance':['sharia','shariah','islamic','sukuk','ijara']},
+ instr:{'Equity':['equity','risk-retention','risk retention','first loss','co-invest','co-investment','shares'],'Senior debt':['senior debt','senior loan','senior facility'],'Mezzanine':['mezzanine','junior debt','subordinated','junior borrowing'],'Preferred equity':['preferred equity','pref equity'],'Notes / bonds':['bond','notes','loan note']},
+ types:{'Family office':['family office','single family office','multi family office'],'Private equity':['private equity','pe fund'],'Real estate investor':['real estate investor','property investor','real estate fund'],'Impact investor':['impact','social housing','affordable'],'Institutional':['pension','insurer','endowment','sovereign']}};
+const GEO=['United Kingdom','UK','England','Scotland','Ireland','Europe','France','Germany','Spain','Portugal','Italy','Netherlands','Switzerland','Luxembourg','Monaco','United Arab Emirates','UAE','Dubai','Saudi Arabia','Qatar','Kuwait','Bahrain','GCC','Middle East','United States','USA','US','Canada','Singapore','Hong Kong','Australia','South Africa','India','Japan'];
+let prof={assets:[],instr:[],geo:[],types:[],kw:[],ticket:null};
+async function fileText(f){const n=f.name.toLowerCase();
+  if(n.endsWith('.pdf')){await need('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,40);i++){const p=await pdf.getPage(i);t+=(await p.getTextContent()).items.map(x=>x.str).join(' ')+'\n'}return t}
+  if(n.endsWith('.docx')){await need('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  return f.text()}
+const loaded={};function need(src){return loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
+function readDeal(text){const t=' '+text.toLowerCase().replace(/\s+/g,' ')+' ';const hit=o=>Object.entries(o).filter(([,ws])=>ws.some(w=>t.includes(w))).map(([k])=>k);
+  const geo=[...new Set(GEO.filter(g=>new RegExp('\\b'+g.toLowerCase().replace(/\./g,'\\.')+'\\b').test(t)).map(g=>({UK:'United Kingdom',England:'United Kingdom',Scotland:'United Kingdom',UAE:'United Arab Emirates',Dubai:'United Arab Emirates',USA:'United States',US:'United States'}[g]||g)))];
+  let ticket=null;const m=text.match(/[£$€]\s?(\d+(?:\.\d+)?)\s?(m|mn|million|bn|billion)\b/i);if(m)ticket=+m[1]*(/b/i.test(m[2])?1000:1);
+  const types=hit(TAX.types);prof={assets:hit(TAX.assets),instr:hit(TAX.instr),geo,types:types.length?types:['Family office'],kw:[],ticket};
+  const name=(text.match(/\b([A-Z][A-Za-z]+(?:\s[A-Z][A-Za-z]+){0,3})\s(?:Co-Investment|Fund|Programme|Opportunity)\b/)||[])[0];if(name&&!$('pName').value)$('pName').value=name;
+  renderProf()}
+function renderProf(){const set=(id,key,all)=>{$(id).innerHTML=[...new Set([...prof[key],...(all||[])])].map(v=>`<button class="chip ${prof[key].includes(v)?'on':''}" data-k="${key}" data-v="${esc(v)}" type="button">${esc(v)}</button>`).join('')};
+  set('pAssets','assets',Object.keys(TAX.assets));set('pInstr','instr',Object.keys(TAX.instr));set('pGeo','geo',['United Kingdom','Europe','United Arab Emirates','United States']);set('pTypes','types',Object.keys(TAX.types));
+  $('pKw').innerHTML=prof.kw.map(k=>`<span class="chip on">${esc(k)}<button data-rk="${esc(k)}" aria-label="Remove">×</button></span>`).join('');
+  $('pTicket').value=prof.ticket??'';$('profile').classList.remove('hide')}
+$('profile').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const a=prof[b.dataset.k],v=b.dataset.v;a.includes(v)?a.splice(a.indexOf(v),1):a.push(v);renderProf()}const r=e.target.closest('[data-rk]');if(r){prof.kw=prof.kw.filter(k=>k!==r.dataset.rk);renderProf()}});
+$('addKw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();prof.kw.push(e.target.value.trim());e.target.value='';renderProf()}});
+$('pTicket').addEventListener('input',e=>prof.ticket=e.target.value?+e.target.value:null);
+const drop=$('drop');drop.onclick=()=>$('docIn').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('docIn').click()}};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])takeFile(e.dataTransfer.files[0])});$('docIn').onchange=e=>e.target.files[0]&&takeFile(e.target.files[0]);
+async function takeFile(f){toast('Reading '+f.name+'…');try{const t=await fileText(f);$('docText').value=t.slice(0,20000);readDeal(t);runMatch()}catch(err){fail(err)}}
+$('readDoc').onclick=()=>{const t=$('docText').value.trim();if(!t)return toast('Paste a summary or upload a file');readDeal(t);runMatch()};
+let lastMatch=[];
+async function runMatch(){$('mRows').innerHTML='<p class="muted">Ranking investors…</p>';
+  const {data,error}=await sb.rpc('match_profile',{p_assets:prof.assets,p_instruments:prof.instr,p_geos:prof.geo,p_keywords:prof.kw.concat(prof.assets.map(a=>a.toLowerCase())),p_ticket_m:prof.ticket,p_types:prof.types,p_limit:200});if(error)return fail(error);
+  lastMatch=data;const top=Math.max(1,...data.map(d=>d.score));$('mTitle').textContent=`Best-fit investors (${data.length})`;$('exportMatch').classList.remove('hide');
+  $('mRows').innerHTML=data.map(d=>`<div class="res" data-id="${d.id}"><div class="score" style="background:hsl(${160*Math.max(.15,d.score/top)},62%,38%)">${Math.round(100*Math.max(0,d.score)/top)}</div><div><b>${esc(d.name)}</b> ${pill(d.status)}<div class="muted" style="font-size:13.5px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</div><div class="why">${(d.reasons||[]).map(r=>`<span>${esc(r)}</span>`).join('')}</div></div></div>`).join('')||'<p class="muted">No matches yet.</p>'}
+$('runMatch').onclick=runMatch;$('mRows').addEventListener('click',e=>{const r=e.target.closest('.res');if(r)openFirm(+r.dataset.id)});
+$('exportMatch').onclick=()=>download('matches.csv',lastMatch.map(d=>({fit:d.score,name:d.name,type:d.firm_type,country:d.country,website:d.domain,status:d.status,contacts_with_email:d.contacts,why:(d.reasons||[]).join('; ')})));
+$('saveDeal').onclick=async()=>{const n=$('pName').value.trim();if(!n)return toast('Give the deal a name');const {error}=await sb.from('products').upsert({name:n,summary:$('docText').value.slice(0,1000)||null,asset_classes:prof.assets,instruments:prof.instr,geographies:prof.geo,ticket_min_m:prof.ticket,ticket_max_m:prof.ticket},{onConflict:'name'});if(error)return fail(error);toast('Deal saved')};
+
+/* ---------- deals ---------- */
+async function loadDeals(){const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});if(error)return fail(error);
+  $('dealList').innerHTML=data.map(p=>`<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="font-size:19px">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 0">${esc([arrStr(p.asset_classes),arrStr(p.instruments),arrStr(p.geographies),p.ticket_min_m?'£'+p.ticket_min_m+'m':''].filter(Boolean).join(' · '))}</p></div><button class="btn pri" data-deal="${p.id}">Find investors</button></div>${p.summary?`<p style="margin:10px 0 0;color:var(--ink2)">${esc(p.summary)}</p>`:''}</div>`).join('')||'<p class="muted">No deals yet. Add one from Match a deal.</p>';
+  $('dealList').onclick=e=>{const b=e.target.closest('[data-deal]');if(!b)return;const p=data.find(x=>x.id==b.dataset.deal);prof={assets:[...p.asset_classes],instr:[...p.instruments],geo:[...p.geographies],types:['Family office'],kw:[],ticket:p.ticket_min_m};$('pName').value=p.name;$('docText').value=p.summary||'';location.hash='match';renderProf();runMatch()}}
+$('newDeal').onclick=()=>{location.hash='match'};
+
+/* ---------- import ---------- */
+$('impGo').onclick=()=>{const f=$('impFile').files[0];if(!f)return toast('Choose a CSV file');const kind=$('impKind').value,list=$('impList').value.trim()||'Imported '+new Date().toLocaleDateString('en-GB');
+  Papa.parse(f,{header:true,skipEmptyLines:true,complete:async r=>{const g=(o,...ks)=>{for(const k of ks){const hit=Object.keys(o).find(x=>x.trim().toLowerCase()===k);if(hit&&o[hit])return String(o[hit]).trim()}return null};
+    const dom=s=>s?s.toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,''):null;let ok=0,skip=0;
+    if(kind==='firms'){for(const o of r.data){const name=g(o,'name','firm','company');if(!name){skip++;continue}const d=dom(g(o,'website','domain'));
+        if(d){const {data:ex}=await sb.from('firms').select('id,segment').eq('domain',d).maybeSingle();if(ex){await sb.from('firms').update({segment:[...new Set([...(ex.segment||[]),list])]}).eq('id',ex.id);skip++;continue}}
+        const {error}=await sb.from('firms').insert({name,domain:d,firm_type:g(o,'type','firm type'),country:g(o,'country'),city:g(o,'city'),employees:parseInt(g(o,'employees','size'))||null,linkedin:g(o,'linkedin'),notes:g(o,'notes'),deal_history:g(o,'deal history','deals'),segment:[list],source:'Import by '+me.email});error?skip++:ok++}}
+    else{for(const o of r.data){const name=g(o,'name','contact');if(!name){skip++;continue}const email=g(o,'email');if(email){const {data:ex}=await sb.from('contacts').select('id').ilike('email',email).maybeSingle();if(ex){skip++;continue}}
+        const d=dom(g(o,'website','domain'));let fid=null;if(d)fid=(await sb.from('firms').select('id').eq('domain',d).maybeSingle()).data?.id;
+        if(!fid&&g(o,'firm','company')){const fn=g(o,'firm','company');fid=(await sb.from('firms').select('id').ilike('name',fn).limit(1).maybeSingle()).data?.id;if(!fid)fid=(await sb.from('firms').insert({name:fn,domain:d,segment:[list],source:'Import by '+me.email}).select('id').single()).data?.id}
+        const {error}=await sb.from('contacts').insert({firm_id:fid,name,title:g(o,'title','job title'),email,linkedin:g(o,'linkedin'),source:'Import by '+me.email});error?skip++:ok++}}
+    const m=$('impMsg');m.textContent=`Added ${ok}. Skipped ${skip} (duplicates or missing names).`;m.classList.remove('hide');loadStats()}})};
+}
+</script>
+</body>
+</html>
