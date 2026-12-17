@@ -105,6 +105,8 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
     <a href="#firms" data-v="firms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Firms</a>
     <a href="#match" data-v="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h6l2-5 2 10 2-5h4"/></svg>Match a deal</a>
     <a href="#people" data-v="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>People</a>
+    <a href="#warm" data-v="warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg>Warm connections</a>
+    <a href="#backers" data-v="backers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 17v-7a3 3 0 0 1 6 0M7.500 13h6M8 17h8"/></svg>Who funded them</a>
     <a href="#lists" data-v="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lists</a>
     <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
     <a href="#deals" data-v="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM9 7V4h6v3"/></svg>Our deals</a>
@@ -149,6 +151,8 @@ td .sub{font-size:13px;color:var(--mute)}
 .tools .sp{flex:1}
 .active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.active:empty{display:none}
 .active .chip button{min-width:24px;min-height:24px}
+.warm{background:#fff1e6;color:#a44a12}
+.fit{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.fit .on{background:var(--accbg);border-color:var(--acc);color:var(--acc2)}
 .ok{background:#e3f6f0;color:#0c8569}
 .seg{text-transform:capitalize}
 .lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -227,6 +231,22 @@ td .sub{font-size:13px;color:var(--mute)}
         <div class="pager"><span id="people-count" role="status"></span><span><button class="btn" data-pg="-1" data-k="people">Previous</button> <button class="btn" data-pg="1" data-k="people">Next</button></span></div></div>
     </div>
   </div>
+</section>
+
+<section id="v-warm" class="view hide">
+  <div class="top"><div><h1>Warm connections</h1><p>Find the investors you already know on LinkedIn.</p></div><button class="btn" id="warmOpen">See people we know</button></div>
+  <div class="panel" style="max-width:820px"><ol style="margin:0 0 14px;padding-left:20px;line-height:1.7"><li>In LinkedIn, open Settings, then Data privacy, then Get a copy of your data.</li><li>Choose Connections. LinkedIn emails you a file, usually within minutes.</li><li>Unzip it and choose <b>Connections.csv</b> here.</li></ol>
+    <label for="warmFile">Connections.csv</label><input id="warmFile" type="file" accept=".csv">
+    <p class="muted" style="font-size:13.5px;margin:8px 0 0">Names, firms and profile links are checked against the database. Only the people you save below are kept, and email addresses in the file are never used.</p>
+    <p id="warmMsg" role="status" style="margin:10px 0 0"></p></div>
+  <div id="warmRes" style="margin-top:14px"></div>
+</section>
+
+<section id="v-backers" class="view hide">
+  <div class="top"><div><h1>Who funded them?</h1><p>Name a company like the one you're raising for and see who backed it.</p></div></div>
+  <form class="panel" id="bkForm" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div style="flex:1;min-width:220px"><label for="bkName">Company</label><input id="bkName" required minlength="2" maxlength="120" placeholder="e.g. Greencore Homes"></div><button class="btn pri">Find backers</button></form>
+  <div id="bkRes" style="margin-top:14px"></div>
+  <h2 style="font-size:18px;margin:26px 0 10px">Research requests</h2><div id="bkReq" class="stack"></div>
 </section>
 
 <section id="v-lists" class="view hide">
@@ -330,15 +350,15 @@ function show(s){me=s?.user||null;const ok=me&&okEmail(me.email||'');
   if(ok){$('whoami').textContent=me.email;if(!booted){booted=true;boot()}}}
 
 /* ---------- routing ---------- */
-const views=['firms','match','people','lists','pipeline','deals','import'];
+const views=['firms','match','people','warm','backers','lists','pipeline','deals','import'];
 function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),v=views.includes(h)?h:'firms';
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  ({firms:loadFirms,people:loadPeople,lists:loadLists,pipeline:loadBoard,deals:loadDeals})[v]?.();}
+  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,pipeline:loadBoard,deals:loadDeals})[v]?.();}
 addEventListener('hashchange',route);
 
 async function boot(){
-  await Promise.all([loadStats(),loadLists(),loadSaved()]);buildFilters('firms');buildFilters('people');route();}
+  await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets()]);buildFilters('firms');buildFilters('people');route();}
 
 async function loadStats(){const {data,error}=await sb.rpc('db_stats');if(error)return fail(error);stats=data;
   $('stats').innerHTML=[['Firms',num(data.firms)],['People',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
@@ -348,25 +368,30 @@ async function loadStats(){const {data,error}=await sb.rpc('db_stats');if(error)
 const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:'#'}catch(_){return '#'}};
 const newF=()=>({state:{},page:0,sel:new Set(),total:0,seq:0});
 const FIND={firms:newF(),people:newF()};
-let lists=[],saved=[];
+let lists=[],saved=[],dealAssets=[];
+async function loadAssets(){const {data,error}=await sb.from('deals').select('asset_class').limit(5000);if(error)return fail(error);dealAssets=[...new Set(data.map(d=>d.asset_class).filter(Boolean))].sort()}
 const SENIOR=[['founder','Founder'],['partner','Partner'],['c-suite','C-suite'],['vice president','Vice president'],['director','Director']];
 const FACETS=k=>{const types=Object.keys(stats?.by_type||{}).filter(t=>t!=='Other'),same=a=>a.map(x=>[x,x]);return k==='firms'?[
-  ['proven','Deal history','flag',[['proven','Has a recorded deal'],['has_people','Has people listed'],['has_email','Has a contact email']]],
+  ['proven','Deal history','flag',[['proven','Has a recorded deal'],['has_people','Has people listed'],['has_email','Has a contact email'],['warm','We know someone there']]],
+  ['instruments','Has provided','multi',same(['Senior debt','Mezzanine','Equity','Funding line to lenders','Guarantee'])],['assets','Has backed','multi',same(dealAssets)],['deal','Deal size and year','deal'],
   ['types','Type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Staff','range'],
   ['scales','Scale','multi',same(['Large institution','Specialist / mid-size'])],['segments','Source list','multi',same(stats?.segments||[])],['list','Our lists','list'],['statuses','Status','multi',same(STATUSES)]]:[
-  ['proven','Firm and email','flag',[['proven','At a firm with a recorded deal'],['has_email','Has an email']]],
+  ['proven','Firm and email','flag',[['proven','At a firm with a recorded deal'],['has_email','Has an email'],['warm','Already a LinkedIn connection']]],
   ['title','Job title','text','e.g. real estate, investment'],['seniority','Seniority','multi',SENIOR],['firm','Firm name','text','e.g. Maslow'],
-  ['types','Firm type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Firm staff','range'],['list','Our lists','list'],['statuses','Status','multi',same(STATUSES)]]};
-function buildFilters(k){const st=FIND[k].state,open=new Set([...$(k+'-filters').querySelectorAll('details[open]')].map(d=>d.dataset.f));if(!open.size)['proven','types','title','seniority'].forEach(x=>open.add(x));
+  ['types','Firm type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Firm staff','range'],
+  ['instruments','Has provided','multi',same(['Senior debt','Mezzanine','Equity','Funding line to lenders','Guarantee'])],['assets','Has backed','multi',same(dealAssets)],['deal','Deal size and year','deal'],
+  ['list','Our lists','list'],['statuses','Status','multi',same(STATUSES)]]};
+function buildFilters(k){const st=FIND[k].state,open=new Set([...$(k+'-filters').querySelectorAll('details[open]')].map(d=>d.dataset.f));if(!open.size)['proven','types','title','seniority',...(k==='firms'?['instruments','deal']:[])].forEach(x=>open.add(x));
   $(k+'-filters').innerHTML=FACETS(k).map(([f,label,kind,o,find])=>{const cur=st[f];let n=0,body='';
     if(kind==='flag'){n=o.filter(([x])=>st[x]==='1').length;body=o.map(([x,l])=>`<label class="ck"><input type="checkbox" data-flag="${x}" ${st[x]==='1'?'checked':''}>${esc(l)}</label>`).join('')}
     if(kind==='multi'){n=(cur||[]).length;const on=new Set(cur||[]);const ordered=[...o.filter(x=>on.has(x[0])),...o.filter(x=>!on.has(x[0]))];body=(find?`<input type="search" data-find aria-label="Find ${esc(label.toLowerCase())}" placeholder="Find" style="margin-top:8px">`:'')+`<div class="opts">${ordered.map(([v,l])=>`<label class="ck"><input type="checkbox" data-multi="${f}" value="${esc(v)}" ${on.has(v)?'checked':''}>${esc(l)}</label>`).join('')}</div>`}
     if(kind==='text'){n=cur?1:0;body=`<input data-text="${f}" aria-label="${esc(label)}" value="${esc(cur||'')}" placeholder="${esc(o)}" style="margin-top:8px">`}
     if(kind==='range'){n=st.staff_min||st.staff_max?1:0;body=`<div class="two"><input type="number" min="0" data-text="staff_min" aria-label="Minimum staff" placeholder="Min" value="${esc(st.staff_min||'')}"><input type="number" min="0" data-text="staff_max" aria-label="Maximum staff" placeholder="Max" value="${esc(st.staff_max||'')}"></div>`}
+    if(kind==='deal'){n=st.deal_min||st.deal_max||st.deal_since?1:0;body=`<div class="two"><input type="number" min="0" data-text="deal_min" aria-label="Smallest deal, £m" placeholder="Min £m" value="${esc(st.deal_min||'')}"><input type="number" min="0" data-text="deal_max" aria-label="Largest deal, £m" placeholder="Max £m" value="${esc(st.deal_max||'')}"></div><input type="number" min="2000" max="2100" data-text="deal_since" aria-label="Deals since year" placeholder="Since year, e.g. 2024" value="${esc(st.deal_since||'')}" style="margin-top:8px">`}
     if(kind==='list'){n=cur?1:0;body=`<select data-text="list" aria-label="Our lists" style="margin-top:8px"><option value="">Any list</option>${lists.map(l=>`<option value="${l.id}" ${String(l.id)===String(cur)?'selected':''}>${esc(l.name)}</option>`).join('')}</select>`}
     return `<details data-f="${f}" ${open.has(f)||n?'open':''}><summary>${esc(label)}${n?`<span class="n">${n}</span>`:''}</summary>${body}</details>`}).join('')+`<button class="btn" data-clear style="width:100%;margin-top:12px">Clear filters</button>`;}
-const LABEL={proven:'Recorded deal',has_people:'Has people',has_email:'Has email',city:'City',title:'Title',firm:'Firm',staff_min:'Staff from',staff_max:'Staff to',list:'List'};
-function chips(k){const st=FIND[k].state;$(k+'-active').innerHTML=Object.entries(st).filter(([f])=>f!=='q').flatMap(([f,v])=>Array.isArray(v)?v.map(x=>[f,x,(SENIOR.find(z=>z[0]===x)||[])[1]||x]):[[f,v,['proven','has_people','has_email'].includes(f)?LABEL[f]:`${LABEL[f]||f}: ${f==='list'?(lists.find(l=>String(l.id)===String(v))?.name||v):v}`]]).map(([f,v,l])=>`<span class="chip on">${esc(l)}<button data-drop="${f}" data-v="${esc(v)}" aria-label="Remove ${esc(l)}">×</button></span>`).join('')}
+const LABEL={proven:'Recorded deal',has_people:'Has people',has_email:'Has email',warm:'We know them',deal_min:'Deal from £m',deal_max:'Deal to £m',deal_since:'Since',city:'City',title:'Title',firm:'Firm',staff_min:'Staff from',staff_max:'Staff to',list:'List'};
+function chips(k){const st=FIND[k].state;$(k+'-active').innerHTML=Object.entries(st).filter(([f])=>f!=='q').flatMap(([f,v])=>Array.isArray(v)?v.map(x=>[f,x,(SENIOR.find(z=>z[0]===x)||[])[1]||x]):[[f,v,['proven','has_people','has_email','warm'].includes(f)?LABEL[f]:`${LABEL[f]||f}: ${f==='list'?(lists.find(l=>String(l.id)===String(v))?.name||v):v}`]]).map(([f,v,l])=>`<span class="chip on">${esc(l)}<button data-drop="${f}" data-v="${esc(v)}" aria-label="Remove ${esc(l)}">×</button></span>`).join('')}
 const setF=(k,f,v)=>{const st=FIND[k].state;if(v==null||v===''||(Array.isArray(v)&&!v.length))delete st[f];else st[f]=v};
 const rerun=k=>{FIND[k].page=0;FIND[k].sel.clear();run(k)};
 async function run(k){const F=FIND[k],seq=++F.seq;chips(k);selUi(k);$(k+'-count').textContent='Searching…';
@@ -378,8 +403,8 @@ async function run(k){const F=FIND[k],seq=++F.seq;chips(k);selUi(k);$(k+'-count'
   const b=document.querySelectorAll(`[data-k="${k}"][data-pg]`);b[0].disabled=F.page===0;b[1].disabled=(F.page+1)*PAGE>=F.total;selUi(k)}
 const loadFirms=()=>run('firms'),loadPeople=()=>run('people');
 const ckCell=(k,x)=>`<td><input type="checkbox" data-sel="${x.id}" ${FIND[k].sel.has(x.id)?'checked':''} aria-label="Select ${esc(x.name)}"></td>`;
-const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}<div class="sub">${esc(f.domain||'')}</div></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
-const personRow=c=>`<tr data-firm="${c.firm_id??''}">${ckCell('people',c)}<td><div class="nm">${esc(c.name)}${c.linkedin?` <a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">LinkedIn</a>`:''}</div><div class="sub">${esc(c.title||'')}</div></td><td><button class="lnk">${esc(c.firm||'')}</button>${c.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc(c.firm_type||'')}</div></td><td class="opt">${esc([c.city,c.country].filter(Boolean).join(', '))}</td><td>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}">Copy</button>`:`<span class="muted">${c.email_available?'In Lusha':'None'}</span>`}</td><td>${pill(c.status)}</td></tr>`;
+const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.warm?` <span class="pill warm">${f.warm} known</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}<div class="sub">${esc(f.domain||'')}</div></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
+const personRow=c=>`<tr data-firm="${c.firm_id??''}">${ckCell('people',c)}<td><div class="nm">${esc(c.name)}${c.linkedin?` <a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">LinkedIn</a>`:''}${c.warm?' <span class="pill warm">Connected</span>':''}</div><div class="sub">${esc(c.title||'')}</div></td><td><button class="lnk">${esc(c.firm||'')}</button>${c.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc(c.firm_type||'')}</div></td><td class="opt">${esc([c.city,c.country].filter(Boolean).join(', '))}</td><td>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}">Copy</button>`:`<span class="muted">${c.email_available?'In Lusha':'None'}</span>`}</td><td>${pill(c.status)}</td></tr>`;
 function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolist="${k}"]`);b.disabled=!n;$(k+'-sel').textContent=n?`${num(n)} selected`:'';const a=document.querySelector(`[data-all="${k}"]`),r=FIND[k].rows||[];a.checked=!!r.length&&r.every(x=>FIND[k].sel.has(x.id))}
 ['firms','people'].forEach(k=>{const F=FIND[k],box=$(k+'-filters'),go=debounce(()=>rerun(k),300);
   $(k+'-q').addEventListener('input',e=>{setF(k,'q',e.target.value.trim());go()});
@@ -479,6 +504,30 @@ $('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex
 
 /* ---------- CSV export ---------- */
 function download(name,rows){const csv=Papa.unparse(rows);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+/* ---------- warm connections ---------- */
+let warm=[];
+$('warmOpen').onclick=()=>{FIND.people.state={warm:'1'};FIND.people.page=0;$('people-q').value='';buildFilters('people');location.hash='people'};
+$('warmFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('warmRes').innerHTML='';$('warmMsg').textContent='Checking your connections…';
+  const t=await f.text(),i=t.search(/^"?First Name"?,/m);if(i<0){$('warmMsg').textContent='That doesn\u2019t look like LinkedIn\u2019s Connections.csv. Please choose that file.';return}
+  const rows=Papa.parse(t.slice(i),{header:true,skipEmptyLines:true}).data.map(r=>({name:[r['First Name'],r['Last Name']].filter(Boolean).join(' ').trim(),title:r.Position||null,company:r.Company||'',linkedin:r.URL||null,on:r['Connected On']})).filter(r=>r.name);
+  warm=[];for(let p=0;p<rows.length;p+=2000){const {data,error}=await sb.rpc('match_connections',{payload:rows.slice(p,p+2000).map((r,n)=>[p+n,r.name,r.company,r.linkedin])});if(error){$('warmMsg').textContent='The check failed. Please try again.';return fail(error)}warm.push(...data.map(m=>({...rows[m.n],...m})))}
+  warm.sort((a,b)=>b.proven-a.proven||a.firm.localeCompare(b.firm));
+  $('warmMsg').textContent=`${num(warm.length)} of your ${num(rows.length)} connections work at firms in the database${warm.length?'. Untick anyone matched to the wrong firm, then save.':'.'}`;
+  if(warm.length)$('warmRes').innerHTML=`<div class="tools"><button class="btn pri" id="warmSave">Save ticked people</button></div><div class="tbl"><table class="stack-t"><thead><tr><th style="width:40px"></th><th>Person</th><th>Company on LinkedIn</th><th>Matched firm</th></tr></thead><tbody>${warm.map((w,n)=>`<tr><td><input type="checkbox" checked data-w="${n}" aria-label="Keep ${esc(w.name)}"></td><td><div class="nm">${esc(w.name)}</div><div class="sub">${esc(w.title||'')}</div></td><td>${esc(w.company)}</td><td><b>${esc(w.firm)}</b>${w.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc([w.type,w.country].filter(Boolean).join(' · '))}</div></td></tr>`).join('')}</tbody></table></div>`;
+  if($('warmSave'))$('warmSave').onclick=async()=>{const keep=[...$('warmRes').querySelectorAll('[data-w]:checked')].map(c=>warm[+c.dataset.w]);if(!keep.length)return toast('Tick at least one person');$('warmSave').disabled=true;
+    const day=s=>{const d=new Date(s+' UTC');return isNaN(d)?null:d.toISOString().slice(0,10)};
+    for(let p=0;p<keep.length;p+=500){const {error}=await sb.rpc('save_connections',{payload:keep.slice(p,p+500).map(w=>({firm_id:w.firm_id,contact_id:w.contact_id,name:w.name,title:w.title,linkedin:w.linkedin,connected_on:day(w.on)}))});if(error){$('warmSave').disabled=false;return fail(error)}}
+    toast(`${num(keep.length)} connections saved`);$('warmRes').innerHTML='';$('warmFile').value='';loadStats();$('warmOpen').click()}};
+
+/* ---------- who funded them ---------- */
+$('bkForm').onsubmit=async e=>{e.preventDefault();const n=$('bkName').value.trim(),q=n.replace(/[%_\\]/g,' ');const {data,error}=await sb.from('deals').select('*,firms(id,name,firm_type,country)').ilike('counterparty',`%${q}%`).order('year',{ascending:false,nullsFirst:false}).limit(50);if(error)return fail(error);
+  $('bkRes').innerHTML=`<div class="panel"><h2 style="font-size:18px">${data.length?`Recorded backers of ${esc(n)}`:`No recorded backers of ${esc(n)} yet`}</h2>${data.map(d=>`<div style="padding:12px 0;border-top:1px solid #eef1f5"><button class="lnk" data-id="${d.firms?.id}">${esc(d.firms?.name||'')}</button> <span class="muted" style="font-size:13px">${esc([d.firms?.firm_type,d.firms?.country].filter(Boolean).join(' · '))}</span>${dealHtml(d,1)}</div>`).join('')}<p class="muted" style="margin:12px 0 8px">${data.length?'Want to check for more?':'Add it to the research queue.'} The research run looks through news and company pages every 3 hours and saves any named funders with their source.</p><button class="btn ${data.length?'':'pri'}" id="bkAsk">Research this company</button></div>`;
+  $('bkRes').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openFirm(+b.dataset.id));
+  $('bkAsk').onclick=async()=>{$('bkAsk').disabled=true;const {error}=await sb.from('funder_requests').insert({company:n});if(error){$('bkAsk').disabled=false;return fail(error)}toast('Added to the research queue');loadRequests()}};
+async function loadRequests(){const {data,error}=await sb.from('funder_requests').select('*').order('created_at',{ascending:false}).limit(50);if(error)return fail(error);
+  $('bkReq').innerHTML=data.map(r=>`<div class="panel" style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>${esc(r.company)}</b><span class="pill ${r.status==='done'?'ok':''}">${esc(r.status[0].toUpperCase()+r.status.slice(1))}</span><span class="muted" style="flex:1">${esc(r.result||'')}</span>${r.status==='waiting'?`<button class="btn ghost" data-rq="${r.id}">Remove</button>`:''}</div>`).join('')||'<p class="muted">Nothing waiting.</p>'}
+$('bkReq').onclick=async e=>{const b=e.target.closest('[data-rq]');if(!b)return;const {error}=await sb.from('funder_requests').delete().eq('id',b.dataset.rq);error?fail(error):loadRequests()};
+
 /* ---------- pipeline ---------- */
 async function loadBoard(){const {data,error}=await sb.from('firms').select('id,name,country,firm_type,status').in('status',BOARD).order('updated_at',{ascending:false}).limit(1000);if(error)return fail(error);
   $('board').innerHTML=BOARD.map(s=>{const it=data.filter(f=>f.status===s);return `<div class="col"><h3>${esc(s)}<span class="muted">${it.length}</span></h3>${it.map(f=>`<div class="card" data-id="${f.id}"><b>${esc(f.name)}</b><span>${esc([f.firm_type,f.country].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`}).join('')}
@@ -522,10 +571,21 @@ async function runMatch(){$('mRows').innerHTML='<p class="muted">Ranking investo
   let {data,error}=await sb.rpc('match_profile',{p_assets:prof.assets,p_instruments:prof.instr,p_geos:prof.geo,p_keywords:prof.kw,p_ticket_m:prof.ticket,p_types:prof.types,p_exclude:$('pExclude').value.split(/[,;]/).map(x=>x.trim()).filter(x=>x.length>2),p_limit:200});if(error)return fail(error);
   const ex=data.filter(d=>d.existing_funder);data=data.filter(d=>!d.existing_funder);
   const unproven=data.filter(d=>!(d.evidence||[]).length);data=data.filter(d=>(d.evidence||[]).length);
+  const deal=$('pName').value.trim()||null;const {data:fb,error:fe}=await sb.from('fit_feedback').select('*,firms(name,firm_type,scale,country)');if(fe)fail(fe);
+  const mine=(fb||[]).filter(x=>!x.deal||x.deal===deal),bad=new Map(mine.filter(x=>x.verdict==='bad').map(x=>[x.firm_id,x])),good=new Map(mine.filter(x=>x.verdict==='good').map(x=>[x.firm_id,x]));
+  const hidden=data.filter(d=>bad.has(d.id));data=data.filter(d=>!bad.has(d.id)).map(d=>learn(d,mine,good)).sort((a,b)=>b.score-a.score);
   lastMatch=data;const top=Math.max(1,...data.map(d=>d.score));$('mTitle').textContent=`${data.length} proven backers of deals like this:  ${[...prof.assets.slice(0,3),...prof.instr.slice(0,2)].join(', ')||'this deal'}`;$('exportMatch').classList.remove('hide');
-  $('mRows').innerHTML=(ex.length?`<div class="existing"><b>Already funds ${esc($('pExclude').value)}, don't approach:</b> ${ex.map(d=>`<a href="#" data-open="${d.id}">${esc(d.name)}</a>`).join(', ')}</div>`:'')+(data.map(d=>`<div class="res" data-id="${d.id}"><div class="score" style="background:hsl(${160*Math.max(.15,d.score/top)},62%,38%)">${Math.round(100*Math.max(0,d.score)/top)}</div><div><b>${esc(d.name)}</b> ${pill(d.status)}${d.scale?` <span class="chip" style="font-size:11.5px">${esc(d.scale)}</span>`:''}<div class="muted" style="font-size:13.5px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</div><div class="why">${(d.reasons||[]).map(r=>`<span>${esc(r)}</span>`).join('')}</div>${(d.evidence||[]).slice(0,3).map(e=>dealHtml(e,1)).join('')}</div></div>`).join('')||'<p class="muted">No firm in the database has a recorded deal like this yet. Ask Claude to research backers for this deal.</p>')+(unproven.length?`<details class="unproven"><summary>${unproven.length} more firms match on profile only. They have no deal history yet, so they aren't recommended until researched.</summary><p class="muted">Ask Claude to research these firms, and any with real deals like this will move up into the proven list.</p>${unproven.slice(0,100).map(d=>`<div class="res" data-id="${d.id}"><div><b>${esc(d.name)}</b> <span class="muted" style="font-size:13px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</span></div></div>`).join('')}</details>`:'')}
-$('runMatch').onclick=runMatch;$('mRows').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();return openFirm(+o.dataset.open)}const r=e.target.closest('.res');if(r)openFirm(+r.dataset.id)});
+  $('mRows').innerHTML=(ex.length?`<div class="existing"><b>Already funds ${esc($('pExclude').value)}, don't approach:</b> ${ex.map(d=>`<a href="#" data-open="${d.id}">${esc(d.name)}</a>`).join(', ')}</div>`:'')+(data.map(d=>`<div class="res" data-id="${d.id}"><div class="score" style="background:hsl(${160*Math.max(.15,d.score/top)},62%,38%)">${Math.round(100*Math.max(0,d.score)/top)}</div><div><b>${esc(d.name)}</b> ${pill(d.status)}${d.scale?` <span class="chip" style="font-size:11.5px">${esc(d.scale)}</span>`:''}<div class="muted" style="font-size:13.5px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</div><div class="why">${(d.reasons||[]).map(r=>`<span>${esc(r)}</span>`).join('')}</div>${(d.evidence||[]).slice(0,3).map(e=>dealHtml(e,1)).join('')}<div class="fit"><button class="copy ${good.has(d.id)?'on':''}" data-fit="good" data-f="${d.id}" aria-pressed="${good.has(d.id)}">Good fit</button><button class="copy" data-fit="bad" data-f="${d.id}">Not a fit</button></div></div></div>`).join('')||'<p class="muted">No firm in the database has a recorded deal like this yet. Ask Claude to research backers for this deal.</p>')+(hidden.length?`<details class="unproven"><summary>${hidden.length} marked not a fit</summary>${hidden.map(d=>`<div class="res" data-id="${d.id}"><div style="flex:1"><b>${esc(d.name)}</b> <span class="muted" style="font-size:13px">${esc([WHY[bad.get(d.id).reason],bad.get(d.id).note].filter(Boolean).join(': '))}</span></div><button class="copy" data-unfit="${bad.get(d.id).id}">Undo</button></div>`).join('')}</details>`:'')+(unproven.length?`<details class="unproven"><summary>${unproven.length} more firms match on profile only. They have no deal history yet, so they aren't recommended until researched.</summary><p class="muted">Ask Claude to research these firms, and any with real deals like this will move up into the proven list.</p>${unproven.slice(0,100).map(d=>`<div class="res" data-id="${d.id}"><div><b>${esc(d.name)}</b> <span class="muted" style="font-size:13px">${esc([d.firm_type,d.country,d.employees?num(d.employees)+' staff':''].filter(Boolean).join(' · '))}</span></div></div>`).join('')}</details>`:'')}
+$('runMatch').onclick=runMatch;$('mRows').addEventListener('click',e=>{const ft=e.target.closest('[data-fit]'),un=e.target.closest('[data-unfit]');if(ft){e.stopPropagation();return markFit(+ft.dataset.f,ft.dataset.fit,ft.classList.contains('on'))}if(un)return sb.from('fit_feedback').delete().eq('id',un.dataset.unfit).then(({error})=>error?fail(error):runMatch());const o=e.target.closest('[data-open]');if(o){e.preventDefault();return openFirm(+o.dataset.open)}const r=e.target.closest('.res');if(r)openFirm(+r.dataset.id)});
 $('exportMatch').onclick=()=>download('matches.csv',lastMatch.map(d=>({fit:d.score,name:d.name,type:d.firm_type,country:d.country,website:d.domain,status:d.status,contacts_with_email:d.contacts,why:(d.reasons||[]).join('; '),deals_backed:(d.evidence||[]).map(x=>x.counterparty+(x.year?' ('+x.year+')':'')+': '+(x.summary||'')).join(' | '),sources:(d.evidence||[]).map(x=>x.url).filter(Boolean).join(' ')})));
+const WHY={too_big:'Too big for this deal',too_small:'Too small',wrong_place:'Wrong country',wrong_type:'Wrong kind of firm',not_investor:'Not an investor',other:'Other'};
+/* Feedback moves similar firms up or down a little; the reason says which trait counts. */
+function learn(d,fb,good){let a=0;const why=[];fb.forEach(x=>{const f=x.firms||{};if(x.firm_id===d.id)return;if(x.verdict==='good'){if(f.firm_type&&f.firm_type===d.firm_type){a+=2;if(!why.length)why.push('Similar to '+f.name+', a good fit')}}else if((x.reason==='too_big'||x.reason==='too_small')&&f.scale&&f.scale===d.scale)a-=3;else if(x.reason==='wrong_place'&&f.country&&f.country===d.country)a-=3;else if(x.reason==='wrong_type'&&f.firm_type&&f.firm_type===d.firm_type)a-=4});
+  a=Math.max(-8,Math.min(8,a))+(good.has(d.id)?10:0);return {...d,score:+d.score+a,reasons:[...(d.reasons||[]),...why]}}
+async function markFit(id,verdict,on){const deal=$('pName').value.trim()||null;const save=async(dl,reason,note)=>{const {error}=await sb.from('fit_feedback').upsert({firm_id:id,deal:dl,verdict,reason,note},{onConflict:'firm_id,deal'});if(error){fail(error);return false}toast(verdict==='good'?'Marked a good fit':'Hidden from these matches');runMatch()};
+  if(on){let q=sb.from('fit_feedback').delete().eq('firm_id',id).eq('verdict','good');q=deal?q.or(`deal.is.null,deal.eq."${deal.replace(/["\\]/g,'')}"`):q.is('deal',null);const {error}=await q;return error?fail(error):runMatch()}
+  if(verdict==='good')return save(deal,null,null);
+  ask('Not a fit',`<div><label for="mdWhy">Why?</label><select id="mdWhy">${Object.entries(WHY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div><label for="mdNote">Note (optional)</label><input id="mdNote" maxlength="200"></div>${deal?`<div><label for="mdScope">Applies to</label><select id="mdScope"><option value="1">${esc(deal)} only</option><option value="">All our deals</option></select></div>`:''}`,'Save',()=>save(deal&&$('mdScope').value?deal:null,$('mdWhy').value,$('mdNote').value.trim()||null))}
 function dealHtml(d,compact){const u=d.url||d.source_url;let host='';try{host=u?new URL(u).hostname.replace(/^www\./,''):''}catch(_){}return `<div class="deal"><b>${esc(d.counterparty)}</b>${d.year?` · ${d.year}`:''}${d.amount_m?` · £${num(d.amount_m)}m`:''}${d.role?` · <span class="muted">${esc(d.role)}</span>`:''}<div>${esc(d.summary||'')}${u?` <a href="${esc(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Source: ${esc(host)}</a>`:''}</div></div>`}
 $('saveDeal').onclick=async()=>{const n=$('pName').value.trim();if(!n)return toast('Give the deal a name');const {error}=await sb.from('products').upsert({name:n,summary:$('docText').value.slice(0,1000)||null,asset_classes:prof.assets,instruments:prof.instr,geographies:prof.geo,ticket_min_m:prof.ticket,ticket_max_m:prof.ticket},{onConflict:'name'});if(error)return fail(error);toast('Deal saved')};
 
