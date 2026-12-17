@@ -23,12 +23,15 @@ Supabase project `mufmcxwekkpwwhbnlqgo`. Progress lives in `public.research_swee
 ## Firm-by-firm research (worldwide)
 Sector sweeps only find firms that appear in deal news, which leaves most of the database (Thailand, India, the Gulf, the US...) with no deals. This mode works through every investor firm, one country at a time.
 
-1. `select * from public.next_firms_to_research(25);` It returns up to 25 unresearched firms from the least-covered country (real estate investors and family offices first, then PE/VC, larger firms first). Pass a country to override, e.g. `next_firms_to_research(25, 'Thailand')`.
+1. `select * from public.claim_firms_to_research(20);` It claims (for 3 hours, so parallel helpers never overlap) and returns up to 20 unresearched firms from the least-covered country (real estate investors and family offices first, then PE/VC, larger firms first). Pass a country to override, e.g. `claim_firms_to_research(20, 'Thailand')`.
 2. For each firm, find what it has actually invested in or lent to: its website portfolio / track record / news pages (fetch `https://<domain>`), press releases, and searches such as `"<firm name>" invests`, `"<firm name>" acquires`, `"<firm name>" portfolio`, `"<firm name>" fund`. Local-language sources are fine (e.g. Thai press: Bangkok Post, The Nation, Prachachat; Gulf: Zawya, Arabian Business; India: Economic Times, VCCircle). Spend about two searches per firm; skip quickly if nothing turns up.
 3. Record each named deal with `public.add_deal(..., p_currency)` as in step 3 above. Put the deal's own currency in the last argument (`'THB'`, `'USD'`, `'EUR'`, `'AED'`, `'INR'`...) and the amount in millions of that currency. Use the firm's exact existing name and domain so the deal attaches to the right row. Asset class and tags should describe the deal (e.g. "Residential development", "Hospitality", "Fintech", "Logistics") plus the country and city, so the matcher can find it for any future deal type.
 4. Mark every firm you looked at, deals or not: `select public.mark_firms_researched(array[<ids>], '<short note, e.g. no public deals found; website has no portfolio>');` (firms that got a deal are marked automatically, but marking them again is harmless).
 5. Set `scale` on firms you recorded deals for (as in step 4 above).
 6. Report coverage: `select * from public.research_coverage() where researched > 0 order by researched desc limit 15;`
+
+### Running in parallel (the hourly task)
+The lead session claims five batches of 20 with `claim_firms_to_research(20)` (five separate calls, so each batch may be a different country), then starts five helper agents at once (Agent tool, in one message), one per batch. Give each helper its 20 firms (id, name, domain, country, firm_type) and the rules in this file. Helpers only research: they return a list of deals (firm id, firm name, domain, counterparty, role, asset class, geography, amount in millions, currency, year, one-sentence summary, source URL, tags) and a list of firm ids with a short note for firms with nothing found. The lead then writes everything with `add_deal` and `mark_firms_researched`. Helpers never invent anything; a deal without a named funder and a source link is dropped.
 
 ## Rules
 - Research only: never contact anyone, never use Lusha, never send email.
