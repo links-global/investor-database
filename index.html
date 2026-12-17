@@ -17,6 +17,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--acc2)}
 .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 14px;font-weight:600;min-height:40px}
+.btn:disabled{opacity:.45;cursor:default}
 .btn:hover{border-color:#c9d2de}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
 .btn.ghost{background:transparent;border-color:transparent}
@@ -96,14 +97,15 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
 .top h1{font-size:30px}
 .top p{margin:4px 0 0;color:var(--ink2)}
-@media(max-width:860px){#app{grid-template-columns:1fr}nav.side{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:10px;z-index:20;gap:2px}nav.side .logo,nav.side .foot{display:none}nav.side a{padding:8px 10px;white-space:nowrap;font-size:14px}main{padding:18px 14px 60px}.top h1{font-size:24px}}
+@media(max-width:860px){#app{grid-template-columns:1fr}nav.side{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:10px;z-index:20;gap:2px}nav.side .logo,nav.side .foot{display:none}nav.side a{padding:8px 10px;white-space:nowrap;font-size:14px;flex:none}main{padding:18px 14px 60px}.top h1{font-size:24px}}
 </style>
 <div id="app" class="hide">
   <nav class="side" aria-label="Main">
     <div class="logo"><i>L</i>Capital Finder</div>
-    <a href="#firms" data-v="firms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Investors</a>
+    <a href="#firms" data-v="firms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Firms</a>
     <a href="#match" data-v="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h6l2-5 2 10 2-5h4"/></svg>Match a deal</a>
-    <a href="#contacts" data-v="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>Contacts</a>
+    <a href="#people" data-v="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>People</a>
+    <a href="#lists" data-v="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lists</a>
     <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
     <a href="#deals" data-v="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM9 7V4h6v3"/></svg>Our deals</a>
     <a href="#import" data-v="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Import</a>
@@ -126,26 +128,51 @@ th{font-size:12.5px;font-weight:600;color:var(--ink2);text-align:left;padding:10
 td{padding:11px 14px;border-bottom:1px solid #eef1f5;vertical-align:top}
 tbody tr{cursor:pointer}tbody tr:hover{background:#f8fafc}
 td .nm{font-weight:600}
+.lnk{border:0;background:none;padding:0;text-align:left;font-weight:600}.lnk:hover{text-decoration:underline}.lnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 td .sub{font-size:13px;color:var(--mute)}
 .pager{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:14px;color:var(--ink2);gap:10px;flex-wrap:wrap}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
+
+.finder{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px 14px}
+.filters details{border-bottom:1px solid #eef1f5;padding:10px 0}
+.filters summary{cursor:pointer;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px;list-style:none}
+.filters summary::-webkit-details-marker{display:none}
+.filters summary::after{content:"+";color:var(--mute);font-size:18px;line-height:1}.filters details[open] summary::after{content:"–"}
+.filters summary .n{margin-left:auto;background:var(--accbg);color:var(--acc2);border-radius:999px;padding:0 8px;font-size:12px}
+.filters .opts{max-height:210px;overflow:auto;margin-top:8px}
+.ck{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:400;color:var(--ink);padding:5px 2px;margin:0;cursor:pointer}
+.ck input,td input[type=checkbox],th input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:var(--acc2);padding:0;margin:0}
+.filters .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools select{width:auto;max-width:230px;min-height:40px}
+.tools .sp{flex:1}
+.active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.active:empty{display:none}
+.active .chip button{min-width:24px;min-height:24px}
+.ok{background:#e3f6f0;color:#0c8569}
+.seg{text-transform:capitalize}
+.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.filtbtn{display:none}
+.modal{position:fixed;inset:0;background:rgba(11,22,38,.45);display:grid;place-items:center;padding:16px;z-index:60}
+.modal .panel{width:100%;max-width:420px}
+@media(max-width:1000px){.finder{grid-template-columns:1fr}.filters{display:none}.filters.open{display:block}.filtbtn{display:inline-block}}
 @media(max-width:1000px){.bar{grid-template-columns:1fr 1fr}.bar .q{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){table{font-size:13px}.stack-t thead{display:none}.stack-t tr{display:grid;padding:8px 4px;border-bottom:1px solid #eef1f5}.stack-t td{border:0;padding:3px 10px}.stack-t td.opt{display:none}}
 </style>
 <section id="v-firms" class="view">
-  <div class="top"><div><h1>Investors</h1><p>Family offices, private equity, real estate and impact investors worldwide.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="exportFirms">Export CSV</button><button class="btn pri" id="addFirm">Add investor</button></div></div>
+  <div class="top"><div><h1>Firms</h1><p>Search family offices, private equity, lenders and real estate investors worldwide.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-export="firms">Export CSV</button><button class="btn pri" id="addFirm">Add firm</button></div></div>
   <div class="stats" id="stats"></div>
-  <div class="bar">
-    <div class="q"><label for="fq">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fq" type="search" placeholder="Name, website, deal history, notes…"></div>
-    <div><label for="fType">Type</label><select id="fType"><option value="">All types</option></select></div>
-    <div><label for="fCountry">Country</label><select id="fCountry"><option value="">All countries</option></select></div>
-    <div><label for="fSeg">List</label><select id="fSeg"><option value="">All lists</option></select></div>
-    <div><label for="fStatus">Status</label><select id="fStatus"><option value="">Any status</option></select></div>
-    <div><label for="fContacts" style="white-space:nowrap">With email</label><select id="fContacts"><option value="">Any</option><option value="1">Has a contact email</option></select></div>
+  <div class="finder">
+    <aside class="filters" id="firms-filters" aria-label="Filters"></aside>
+    <div>
+      <div class="bar" style="grid-template-columns:minmax(0,1fr)"><div class="q"><label for="firms-q">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="firms-q" type="search" placeholder="Name, website, city, or what they have backed"></div></div>
+      <div class="tools"><button class="btn filtbtn" data-filt="firms">Filters</button><button class="btn" data-tolist="firms" disabled>Add to list</button><span class="muted" id="firms-sel" role="status"></span><span class="sp"></span><select id="firms-saved" aria-label="Saved searches"></select><button class="btn" data-save="firms">Save search</button></div>
+      <div class="active" id="firms-active"></div>
+      <div class="tbl"><table class="stack-t"><thead><tr><th style="width:40px"><input type="checkbox" data-all="firms" aria-label="Select all on this page"></th><th>Firm</th><th>Type</th><th>Location</th><th class="opt">Size</th><th>People</th><th>Status</th></tr></thead><tbody id="firms-rows"></tbody></table>
+        <div class="pager"><span id="firms-count" role="status"></span><span><button class="btn" data-pg="-1" data-k="firms">Previous</button> <button class="btn" data-pg="1" data-k="firms">Next</button></span></div></div>
+    </div>
   </div>
-  <div class="tbl"><table class="stack-t"><thead><tr><th>Investor</th><th>Type</th><th>Location</th><th class="opt">Size</th><th>Status</th><th class="opt">Lists</th></tr></thead><tbody id="firmRows"></tbody></table>
-    <div class="pager"><span id="firmCount"></span><span><button class="btn" id="prev">Previous</button> <button class="btn" id="next">Next</button></span></div></div>
 </section>
 
 <style>
@@ -186,15 +213,26 @@ td .sub{font-size:13px;color:var(--mute)}
   </div>
 </section>
 
-<section id="v-contacts" class="view hide">
-  <div class="top"><div><h1>Contacts</h1><p>Decision-makers at the investors, with verified emails where we have them.</p></div><button class="btn" id="exportContacts">Export CSV</button></div>
-  <div class="bar" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)">
-    <div class="q"><label for="cq">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="Name, firm, title, email…"></div>
-    <div><label for="cStatus">Status</label><select id="cStatus"><option value="">Any status</option></select></div>
-    <div><label for="cEmail">Email</label><select id="cEmail"><option value="">Any</option><option value="1">Has email</option></select></div>
+<section id="v-people" class="view hide">
+  <div class="top"><div><h1>People</h1><p>Search the decision-makers at your investor firms.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-export="people">Export CSV</button></div></div>
+  
+  <div class="finder">
+    <aside class="filters" id="people-filters" aria-label="Filters"></aside>
+    <div>
+      <div class="bar" style="grid-template-columns:minmax(0,1fr)"><div class="q"><label for="people-q">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="people-q" type="search" placeholder="Name, title, firm or email"></div></div>
+      <div class="tools"><button class="btn filtbtn" data-filt="people">Filters</button><button class="btn" data-tolist="people" disabled>Add to list</button><span class="muted" id="people-sel" role="status"></span><span class="sp"></span><select id="people-saved" aria-label="Saved searches"></select><button class="btn" data-save="people">Save search</button></div>
+      <div class="active" id="people-active"></div>
+      <div class="tbl"><table class="stack-t"><thead><tr><th style="width:40px"><input type="checkbox" data-all="people" aria-label="Select all on this page"></th><th>Person</th><th>Firm</th><th class="opt">Location</th><th>Email</th><th>Status</th></tr></thead><tbody id="people-rows"></tbody></table>
+        <div class="pager"><span id="people-count" role="status"></span><span><button class="btn" data-pg="-1" data-k="people">Previous</button> <button class="btn" data-pg="1" data-k="people">Next</button></span></div></div>
+    </div>
   </div>
-  <div class="tbl"><table class="stack-t"><thead><tr><th>Name</th><th>Firm</th><th>Email</th><th>Status</th></tr></thead><tbody id="contactRows"></tbody></table>
-    <div class="pager"><span id="contactCount"></span><span><button class="btn" id="cprev">Previous</button> <button class="btn" id="cnext">Next</button></span></div></div>
+</section>
+
+<section id="v-lists" class="view hide">
+  <div class="top"><div><h1>Lists</h1><p>Shared with the whole team. Add firms or people from their search pages.</p></div><button class="btn pri" id="newList">New list</button></div>
+  <div class="lists" id="listCards"></div>
+  <h2 style="font-size:18px;margin:26px 0 10px">Saved searches</h2><div id="savedCards" class="stack"></div>
 </section>
 
 <style>
@@ -246,6 +284,7 @@ td .sub{font-size:13px;color:var(--mute)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60}
 </style>
 <div id="drawer" class="drawer hide" role="dialog" aria-modal="true"><div class="in" id="drawerIn"></div></div>
+<div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="mdTitle"><form class="panel stack" id="mdForm"><h2 id="mdTitle" style="font-size:19px"></h2><div id="mdBody" class="stack"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="mdNo">Cancel</button><button class="btn pri" id="mdYes"></button></div></form></div>
 <div id="toast" class="toast hide" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -258,7 +297,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUSES=['Not contacted','Emailed','In progress','Meeting booked','Data room','Passed','Existing relationship','Competitor'];
 const BOARD=['Emailed','In progress','Meeting booked','Data room','Existing relationship','Passed'];
-const PAGE=50; let fPage=0,cPage=0,stats=null,me=null;
+const PAGE=50; let stats=null,me=null;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hide'),2600)};
 const num=n=>n==null?'':Number(n).toLocaleString('en-GB');
 const pill=s=>`<span class="pill s-${esc(s)}">${esc(s)}</span>`;
@@ -291,43 +330,99 @@ function show(s){me=s?.user||null;const ok=me&&okEmail(me.email||'');
   if(ok){$('whoami').textContent=me.email;if(!booted){booted=true;boot()}}}
 
 /* ---------- routing ---------- */
-const views=['firms','match','contacts','pipeline','deals','import'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'firms';
+const views=['firms','match','people','lists','pipeline','deals','import'];
+function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),v=views.includes(h)?h:'firms';
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  ({firms:loadFirms,contacts:loadContacts,pipeline:loadBoard,deals:loadDeals})[v]?.();}
+  ({firms:loadFirms,people:loadPeople,lists:loadLists,pipeline:loadBoard,deals:loadDeals})[v]?.();}
 addEventListener('hashchange',route);
 
 async function boot(){
-  STATUSES.forEach(s=>{$('fStatus').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`);$('cStatus').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`)});
-  await loadStats();route();}
+  await Promise.all([loadStats(),loadLists(),loadSaved()]);buildFilters('firms');buildFilters('people');route();}
 
 async function loadStats(){const {data,error}=await sb.rpc('db_stats');if(error)return fail(error);stats=data;
-  $('stats').innerHTML=[['Investors',num(data.firms)],['Contacts',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
-  const fill=(id,arr)=>{const el=$(id),cur=el.value;el.length=1;arr.forEach(x=>el.insertAdjacentHTML('beforeend',`<option>${esc(x)}</option>`));el.value=cur};
-  fill('fType',Object.keys(data.by_type||{}));fill('fCountry',data.country_list||[]);fill('fSeg',data.segments||[]);}
+  $('stats').innerHTML=[['Firms',num(data.firms)],['People',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+}
 
-/* ---------- firms ---------- */
-function firmQuery(sel,count){let q=sb.from('firms').select(sel,count?{count:'exact'}:undefined);
-  const t=$('fq').value.trim().replace(/[,()%]/g,' ');
-  if(t)q=q.or(['name','domain','why_fit','deal_history','notes','city'].map(c=>`${c}.ilike.%${t}%`).join(','));
-  if($('fType').value)q=q.eq('firm_type',$('fType').value);
-  if($('fCountry').value)q=q.eq('country',$('fCountry').value);
-  if($('fSeg').value)q=q.contains('segment',[$('fSeg').value]);
-  if($('fStatus').value)q=q.eq('status',$('fStatus').value);
-  return q}
-async function loadFirms(){
-  let q=firmQuery('id,name,domain,firm_type,country,city,employees,status,priority,segment,deal_history,contacts(count)',true);
-  if($('fContacts').value)q=sb.from('firms').select('id,name,domain,firm_type,country,city,employees,status,priority,segment,deal_history,contacts!inner(count)',{count:'exact'}).not('contacts.email','is',null);
-  q=q.order('priority',{ascending:true,nullsFirst:false}).order('deal_history',{ascending:true,nullsFirst:false}).order('name').range(fPage*PAGE,fPage*PAGE+PAGE-1);
-  const {data,count,error}=await q;if(error)return fail(error);
-  $('firmRows').innerHTML=data.map(f=>`<tr data-id="${f.id}"><td><div class="nm">${esc(f.name)}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}</div><div class="sub">${esc(f.domain||'')}${f.contacts?.[0]?.count?` · ${f.contacts[0].count} contact${f.contacts[0].count>1?'s':''}`:''}</div></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${pill(f.status)}</td><td class="opt"><div class="chips">${(f.segment||[]).slice(0,2).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></td></tr>`).join('')||`<tr><td colspan="6" class="muted">No investors match. Try fewer filters.</td></tr>`;
-  $('firmCount').textContent=`${num(fPage*PAGE+1)}–${num(fPage*PAGE+data.length)} of ${num(count)}`;
-  $('prev').disabled=fPage===0;$('next').disabled=(fPage+1)*PAGE>=count;}
-const refF=()=>{fPage=0;loadFirms()};
-$('fq').addEventListener('input',debounce(refF));['fType','fCountry','fSeg','fStatus','fContacts'].forEach(i=>$(i).addEventListener('change',refF));
-$('prev').onclick=()=>{fPage--;loadFirms()};$('next').onclick=()=>{fPage++;loadFirms()};
-$('firmRows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)openFirm(+r.dataset.id)});
+/* ---------- firm and people search ---------- */
+const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:'#'}catch(_){return '#'}};
+const newF=()=>({state:{},page:0,sel:new Set(),total:0,seq:0});
+const FIND={firms:newF(),people:newF()};
+let lists=[],saved=[];
+const SENIOR=[['founder','Founder'],['partner','Partner'],['c-suite','C-suite'],['vice president','Vice president'],['director','Director']];
+const FACETS=k=>{const types=Object.keys(stats?.by_type||{}).filter(t=>t!=='Other'),same=a=>a.map(x=>[x,x]);return k==='firms'?[
+  ['proven','Deal history','flag',[['proven','Has a recorded deal'],['has_people','Has people listed'],['has_email','Has a contact email']]],
+  ['types','Type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Staff','range'],
+  ['scales','Scale','multi',same(['Large institution','Specialist / mid-size'])],['segments','Source list','multi',same(stats?.segments||[])],['list','Our lists','list'],['statuses','Status','multi',same(STATUSES)]]:[
+  ['proven','Firm and email','flag',[['proven','At a firm with a recorded deal'],['has_email','Has an email']]],
+  ['title','Job title','text','e.g. real estate, investment'],['seniority','Seniority','multi',SENIOR],['firm','Firm name','text','e.g. Maslow'],
+  ['types','Firm type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Firm staff','range'],['list','Our lists','list'],['statuses','Status','multi',same(STATUSES)]]};
+function buildFilters(k){const st=FIND[k].state,open=new Set([...$(k+'-filters').querySelectorAll('details[open]')].map(d=>d.dataset.f));if(!open.size)['proven','types','title','seniority'].forEach(x=>open.add(x));
+  $(k+'-filters').innerHTML=FACETS(k).map(([f,label,kind,o,find])=>{const cur=st[f];let n=0,body='';
+    if(kind==='flag'){n=o.filter(([x])=>st[x]==='1').length;body=o.map(([x,l])=>`<label class="ck"><input type="checkbox" data-flag="${x}" ${st[x]==='1'?'checked':''}>${esc(l)}</label>`).join('')}
+    if(kind==='multi'){n=(cur||[]).length;const on=new Set(cur||[]);const ordered=[...o.filter(x=>on.has(x[0])),...o.filter(x=>!on.has(x[0]))];body=(find?`<input type="search" data-find aria-label="Find ${esc(label.toLowerCase())}" placeholder="Find" style="margin-top:8px">`:'')+`<div class="opts">${ordered.map(([v,l])=>`<label class="ck"><input type="checkbox" data-multi="${f}" value="${esc(v)}" ${on.has(v)?'checked':''}>${esc(l)}</label>`).join('')}</div>`}
+    if(kind==='text'){n=cur?1:0;body=`<input data-text="${f}" aria-label="${esc(label)}" value="${esc(cur||'')}" placeholder="${esc(o)}" style="margin-top:8px">`}
+    if(kind==='range'){n=st.staff_min||st.staff_max?1:0;body=`<div class="two"><input type="number" min="0" data-text="staff_min" aria-label="Minimum staff" placeholder="Min" value="${esc(st.staff_min||'')}"><input type="number" min="0" data-text="staff_max" aria-label="Maximum staff" placeholder="Max" value="${esc(st.staff_max||'')}"></div>`}
+    if(kind==='list'){n=cur?1:0;body=`<select data-text="list" aria-label="Our lists" style="margin-top:8px"><option value="">Any list</option>${lists.map(l=>`<option value="${l.id}" ${String(l.id)===String(cur)?'selected':''}>${esc(l.name)}</option>`).join('')}</select>`}
+    return `<details data-f="${f}" ${open.has(f)||n?'open':''}><summary>${esc(label)}${n?`<span class="n">${n}</span>`:''}</summary>${body}</details>`}).join('')+`<button class="btn" data-clear style="width:100%;margin-top:12px">Clear filters</button>`;}
+const LABEL={proven:'Recorded deal',has_people:'Has people',has_email:'Has email',city:'City',title:'Title',firm:'Firm',staff_min:'Staff from',staff_max:'Staff to',list:'List'};
+function chips(k){const st=FIND[k].state;$(k+'-active').innerHTML=Object.entries(st).filter(([f])=>f!=='q').flatMap(([f,v])=>Array.isArray(v)?v.map(x=>[f,x,(SENIOR.find(z=>z[0]===x)||[])[1]||x]):[[f,v,['proven','has_people','has_email'].includes(f)?LABEL[f]:`${LABEL[f]||f}: ${f==='list'?(lists.find(l=>String(l.id)===String(v))?.name||v):v}`]]).map(([f,v,l])=>`<span class="chip on">${esc(l)}<button data-drop="${f}" data-v="${esc(v)}" aria-label="Remove ${esc(l)}">×</button></span>`).join('')}
+const setF=(k,f,v)=>{const st=FIND[k].state;if(v==null||v===''||(Array.isArray(v)&&!v.length))delete st[f];else st[f]=v};
+const rerun=k=>{FIND[k].page=0;FIND[k].sel.clear();run(k)};
+async function run(k){const F=FIND[k],seq=++F.seq;chips(k);selUi(k);$(k+'-count').textContent='Searching…';
+  const {data,error}=await sb.rpc('search_'+k,{p:F.state,p_limit:PAGE,p_offset:F.page*PAGE});if(seq!==F.seq)return;
+  if(error){$(k+'-count').textContent='Search failed. Try again.';return fail(error)}
+  F.total=data.total;const r=data.rows;F.rows=r;
+  $(k+'-rows').innerHTML=r.map(k==='firms'?firmRow:personRow).join('')||`<tr><td colspan="7" class="muted">Nothing matches. Try removing a filter.</td></tr>`;
+  $(k+'-count').textContent=r.length?`${num(F.page*PAGE+1)}–${num(F.page*PAGE+r.length)} of ${num(F.total)}`:'0 results';
+  const b=document.querySelectorAll(`[data-k="${k}"][data-pg]`);b[0].disabled=F.page===0;b[1].disabled=(F.page+1)*PAGE>=F.total;selUi(k)}
+const loadFirms=()=>run('firms'),loadPeople=()=>run('people');
+const ckCell=(k,x)=>`<td><input type="checkbox" data-sel="${x.id}" ${FIND[k].sel.has(x.id)?'checked':''} aria-label="Select ${esc(x.name)}"></td>`;
+const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}<div class="sub">${esc(f.domain||'')}</div></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
+const personRow=c=>`<tr data-firm="${c.firm_id??''}">${ckCell('people',c)}<td><div class="nm">${esc(c.name)}${c.linkedin?` <a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">LinkedIn</a>`:''}</div><div class="sub">${esc(c.title||'')}</div></td><td><button class="lnk">${esc(c.firm||'')}</button>${c.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc(c.firm_type||'')}</div></td><td class="opt">${esc([c.city,c.country].filter(Boolean).join(', '))}</td><td>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}">Copy</button>`:`<span class="muted">${c.email_available?'In Lusha':'None'}</span>`}</td><td>${pill(c.status)}</td></tr>`;
+function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolist="${k}"]`);b.disabled=!n;$(k+'-sel').textContent=n?`${num(n)} selected`:'';const a=document.querySelector(`[data-all="${k}"]`),r=FIND[k].rows||[];a.checked=!!r.length&&r.every(x=>FIND[k].sel.has(x.id))}
+['firms','people'].forEach(k=>{const F=FIND[k],box=$(k+'-filters'),go=debounce(()=>rerun(k),300);
+  $(k+'-q').addEventListener('input',e=>{setF(k,'q',e.target.value.trim());go()});
+  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.flag)setF(k,t.dataset.flag,t.checked?'1':null);else if(t.dataset.multi){const a=new Set(F.state[t.dataset.multi]||[]);t.checked?a.add(t.value):a.delete(t.value);setF(k,t.dataset.multi,[...a])}else if(t.tagName==='SELECT')setF(k,'list',t.value);else return;rerun(k)});
+  box.addEventListener('input',e=>{const t=e.target;if('find' in t.dataset){const q=t.value.toLowerCase();t.parentElement.querySelectorAll('.ck').forEach(l=>l.classList.toggle('hide',!l.textContent.toLowerCase().includes(q)))}else if(t.dataset.text&&t.tagName==='INPUT'){setF(k,t.dataset.text,t.value.trim());go()}});
+  box.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){F.state={};$(k+'-q').value='';$(k+'-saved').value='';buildFilters(k);rerun(k)}});
+  $(k+'-active').addEventListener('click',e=>{const b=e.target.closest('[data-drop]');if(!b)return;const f=b.dataset.drop,v=F.state[f];setF(k,f,Array.isArray(v)?v.filter(x=>x!==b.dataset.v):null);buildFilters(k);rerun(k)});
+  $(k+'-rows').addEventListener('click',e=>{const s=e.target.closest('[data-sel]');if(s){s.checked?F.sel.add(+s.dataset.sel):F.sel.delete(+s.dataset.sel);return selUi(k)}if(e.target.closest('a'))return;const c=e.target.closest('[data-copy]');if(c)return navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy));if(e.target.closest('td')?.querySelector('[data-sel]'))return;const r=e.target.closest('tr[data-firm]');if(r&&r.dataset.firm)openFirm(+r.dataset.firm)});
+  document.querySelector(`[data-all="${k}"]`).onchange=e=>{(F.rows||[]).forEach(x=>e.target.checked?F.sel.add(x.id):F.sel.delete(x.id));$(k+'-rows').querySelectorAll('[data-sel]').forEach(c=>c.checked=e.target.checked);selUi(k)};
+  document.querySelector(`[data-filt="${k}"]`).onclick=()=>box.classList.toggle('open');
+  document.querySelectorAll(`[data-k="${k}"][data-pg]`).forEach(b=>b.onclick=()=>{F.page+=+b.dataset.pg;run(k)});
+  document.querySelector(`[data-tolist="${k}"]`).onclick=()=>addToList(k,[...F.sel]);
+  document.querySelector(`[data-save="${k}"]`).onclick=()=>saveSearch(k);
+  $(k+'-saved').onchange=async e=>{const v=e.target.value;if(!v)return;const s=saved.find(x=>String(x.id)===v);if(s)applySearch(k,s.filters)};
+  document.querySelector(`[data-export="${k}"]`).onclick=()=>exportRows(k)});
+function applySearch(k,filters){FIND[k].state=JSON.parse(JSON.stringify(filters||{}));$(k+'-q').value=filters?.q||'';buildFilters(k);rerun(k)}
+async function exportRows(k){toast('Preparing export…');const out=[];for(let p=0;p<60;p++){const {data,error}=await sb.rpc('search_'+k,{p:FIND[k].state,p_limit:1000,p_offset:p*1000});if(error)return fail(error);out.push(...data.rows.map(x=>k==='firms'?{...x,segment:arrStr(x.segment)}:{name:x.name,title:x.title,seniority:x.seniority,firm:x.firm,website:x.firm_domain,firm_type:x.firm_type,city:x.city,country:x.country,email:x.email,confidence:x.email_confidence,status:x.status,linkedin:x.linkedin}));if(data.rows.length<1000)break}
+  download(k+'.csv',out.map(r=>Object.fromEntries(Object.entries(r).map(([a,b])=>[a,typeof b==='string'&&/^[=+\-@\t\r]/.test(b)?"'"+b:b]))))}
+
+/* ---------- dialog ---------- */
+let mdDone=null;function closeModal(){$('modal').classList.add('hide');mdDone=null}
+function ask(title,body,yes,done){$('mdTitle').textContent=title;$('mdBody').innerHTML=body;$('mdYes').textContent=yes;mdDone=done;$('modal').classList.remove('hide');$('mdBody').querySelector('input,select')?.focus()}
+$('mdNo').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+$('mdForm').addEventListener('submit',async e=>{e.preventDefault();const d=mdDone;if(!d)return;$('mdYes').disabled=true;try{if(await d()!==false)closeModal()}finally{$('mdYes').disabled=false}});
+
+/* ---------- lists and saved searches ---------- */
+async function loadLists(){const {data,error}=await sb.from('lists').select('id,name,created_by,firms:list_items(count),people:list_items(count)').not('firms.firm_id','is',null).not('people.contact_id','is',null).order('name');if(error)return fail(error);
+  lists=data.map(l=>({...l,f:l.firms?.[0]?.count||0,p:l.people?.[0]?.count||0}));
+  $('listCards').innerHTML=lists.map(l=>`<div class="panel"><h2 style="font-size:17px">${esc(l.name)}</h2><p class="muted" style="margin:4px 0 12px;font-size:13.5px">${num(l.f)} firm${l.f===1?'':'s'} · ${num(l.p)} ${l.p===1?'person':'people'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-ol="firms" data-id="${l.id}" ${l.f?'':'disabled'}>Firms</button><button class="btn" data-ol="people" data-id="${l.id}" ${l.p?'':'disabled'}>People</button><button class="btn ghost" data-dl="${l.id}">Delete</button></div></div>`).join('')||'<p class="muted">No lists yet. Make one here, or select firms or people and choose Add to list.</p>'}
+$('listCards').addEventListener('click',e=>{const o=e.target.closest('[data-ol]'),d=e.target.closest('[data-dl]');if(o){const k=o.dataset.ol;FIND[k].state={list:o.dataset.id};$(k+'-q').value='';buildFilters(k);FIND[k].page=0;FIND[k].sel.clear();location.hash=k}
+  if(d){const l=lists.find(x=>String(x.id)===d.dataset.dl);ask('Delete list',`<p>Delete “${esc(l.name)}”? The firms and people in it stay in the database.</p>`,'Delete',async()=>{const {error}=await sb.from('lists').delete().eq('id',l.id);if(error){fail(error);return false}await loadLists();['firms','people'].forEach(k=>{if(String(FIND[k].state.list)===String(l.id))delete FIND[k].state.list;buildFilters(k)});toast('List deleted')})}});
+async function makeList(name){const {data,error}=await sb.from('lists').insert({name}).select('id').single();if(error){toast(error.code==='23505'?'There is already a list with that name':error.message);return null}return data.id}
+$('newList').onclick=()=>ask('New list','<div><label for="mdName">Name</label><input id="mdName" required maxlength="80" placeholder="e.g. Verto lenders"></div>','Create list',async()=>{const id=await makeList($('mdName').value.trim());if(!id)return false;await loadLists();['firms','people'].forEach(buildFilters);toast('List created')});
+function addToList(k,ids){if(!ids.length)return;ask(`Add ${num(ids.length)} ${k==='firms'?(ids.length===1?'firm':'firms'):(ids.length===1?'person':'people')} to a list`,`<div><label for="mdList">List</label><select id="mdList">${lists.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}<option value="">New list</option></select></div><div id="mdNewBox" class="${lists.length?'hide':''}"><label for="mdName">New list name</label><input id="mdName" maxlength="80"></div>`,'Add',async()=>{let id=$('mdList').value;if(!id){const n=$('mdName').value.trim();if(!n){toast('Name the list');return false}id=await makeList(n);if(!id)return false}
+    const col=k==='firms'?'firm_id':'contact_id';const {error}=await sb.from('list_items').upsert(ids.map(x=>({list_id:+id,[col]:x})),{onConflict:'list_id,firm_id,contact_id',ignoreDuplicates:true});if(error){fail(error);return false}
+    FIND[k].sel.clear();$(k+'-rows').querySelectorAll('[data-sel]').forEach(c=>c.checked=false);selUi(k);await loadLists();['firms','people'].forEach(buildFilters);toast('Added to list')});
+  $('mdList').onchange=e=>$('mdNewBox').classList.toggle('hide',!!e.target.value)}
+async function loadSaved(){const {data,error}=await sb.from('saved_searches').select('*').order('name');if(error)return fail(error);saved=data;
+  ['firms','people'].forEach(k=>$(k+'-saved').innerHTML=`<option value="">Saved searches</option>${saved.filter(s=>s.kind===k).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}`);
+  $('savedCards').innerHTML=saved.map(s=>`<div class="panel" style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1">${esc(s.name)}</b><span class="muted">${s.kind==='firms'?'Firms':'People'}</span><button class="btn" data-os="${s.id}">Open</button><button class="btn ghost" data-ds="${s.id}">Delete</button></div>`).join('')||'<p class="muted">No saved searches yet.</p>'}
+$('savedCards').addEventListener('click',async e=>{const o=e.target.closest('[data-os]'),d=e.target.closest('[data-ds]');if(o){const s=saved.find(x=>String(x.id)===o.dataset.os);FIND[s.kind].state=JSON.parse(JSON.stringify(s.filters));FIND[s.kind].page=0;$(s.kind+'-q').value=s.filters.q||'';buildFilters(s.kind);location.hash=s.kind}
+  if(d){const {error}=await sb.from('saved_searches').delete().eq('id',d.dataset.ds);if(error)return fail(error);await loadSaved();toast('Saved search deleted')}});
+function saveSearch(k){if(!Object.keys(FIND[k].state).length)return toast('Add a filter or search first');ask('Save this search','<div><label for="mdName">Name</label><input id="mdName" required maxlength="80" placeholder="e.g. UK property lenders"></div>','Save search',async()=>{const {error}=await sb.from('saved_searches').insert({name:$('mdName').value.trim(),kind:k,filters:FIND[k].state});if(error){fail(error);return false}await loadSaved();toast('Search saved')})}
 
 /* ---------- firm drawer ---------- */
 const arrStr=a=>(a||[]).join(', '),strArr=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
@@ -351,13 +446,13 @@ async function openFirm(id){
   <div><label for="eWhy">Why they fit</label><textarea id="eWhy">${esc(f.why_fit||'')}</textarea></div>
   <div style="margin-top:10px"><label for="eDeals">What they've backed</label><textarea id="eDeals">${esc(f.deal_history||'')}</textarea></div>
   <div style="margin-top:10px"><label for="eNotes">Notes</label><textarea id="eNotes">${esc(f.notes||'')}</textarea></div>
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="eSave">Save changes</button><span class="chips" style="align-items:center">${(f.segment||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</span></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="eSave">Save changes</button><button class="btn" id="eList">Add to list</button><span class="chips" style="align-items:center">${(f.segment||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</span></div>
   <div class="sec"><h3>Deals they've backed <span class="muted" style="font-size:12.5px;font-weight:400">${(dls||[]).length?'from portfolio pages, press releases and deal news':'none researched yet'}</span></h3>${(dls||[]).map(d=>dealHtml(d)).join('')||'<p class="muted">No deals recorded yet. Ask Claude to research this firm, and its deals will be saved here.</p>'}</div>
-  <div class="sec"><h3>Contacts <button class="btn" id="cAdd">Add contact</button></h3>
+  <div class="sec"><h3>People <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="cFind">Find people</button><button class="btn" id="cAdd">Add person</button></span></h3><p class="muted" id="cFindMsg" style="font-size:13px;margin:0 0 8px">${f.people_checked_at?`Last looked up ${esc(new Date(f.people_checked_at).toLocaleDateString('en-GB'))}.`:'Find people looks up senior staff in Lusha. Costs about 1 credit.'}</p>
     <div id="cNew" class="hide stack" style="background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
       <div class="kv" style="margin:0"><div><label for="nName">Name</label><input id="nName"></div><div><label for="nTitle">Title</label><input id="nTitle"></div><div><label for="nEmail">Email</label><input id="nEmail" type="email"></div><div><label for="nLi">LinkedIn</label><input id="nLi"></div></div>
-      <button class="btn pri" id="nSave">Save contact</button></div>
-    ${(cs||[]).map(c=>`<div class="person"><div><b>${esc(c.name)}</b><div class="muted" style="font-size:13.5px">${esc(c.title||'')}</div>${c.email?`<div style="font-size:14px">${esc(c.email)}${c.email_confidence?` <span class="muted">(${esc(c.email_confidence)})</span>`:''}</div>`:''}</div><div style="display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end">${pill(c.status)}${c.email?`<button class="copy" data-copy="${esc(c.email)}">Copy email</button>`:''}${c.linkedin?`<a class="copy" href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</div></div>`).join('')||'<p class="muted">No contacts yet.</p>'}
+      <button class="btn pri" id="nSave">Save person</button></div>
+    ${(cs||[]).map(c=>`<div class="person"><div><b>${esc(c.name)}</b><div class="muted" style="font-size:13.5px">${esc([c.title,c.city].filter(Boolean).join(' · '))}</div>${c.email?`<div style="font-size:14px">${esc(c.email)}${c.email_confidence?` <span class="muted">(${esc(c.email_confidence)})</span>`:''}</div>`:''}</div><div style="display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end">${pill(c.status)}${c.email?`<button class="copy" data-copy="${esc(c.email)}">Copy email</button>`:''}${c.linkedin?`<a class="copy" href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener">LinkedIn</a>`:''}<button class="copy" data-plist="${c.id}">Add to list</button></div></div>`).join('')||'<p class="muted">No people yet.</p>'}
   </div>
   <div class="sec"><h3>Activity</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="oProd" aria-label="Deal"><option value="">Deal (optional)</option>${(prods||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select id="oChan" aria-label="Channel"><option>Email</option><option>Call</option><option>Meeting</option><option>LinkedIn</option><option>Intro</option></select></div>
@@ -368,32 +463,22 @@ async function openFirm(id){
   $('drawer').classList.remove('hide');
   $('eSave').onclick=async()=>{const u={status:$('eStatus').value,priority:$('ePri').value||null,firm_type:$('eType').value||null,ticket_min_m:$('eTmin').value||null,ticket_max_m:$('eTmax').value||null,asset_classes:strArr($('eAssets').value),instruments:strArr($('eInstr').value),geographies:strArr($('eGeo').value),tags:strArr($('eTags').value),why_fit:$('eWhy').value||null,deal_history:$('eDeals').value||null,notes:$('eNotes').value||null};
     const {error}=await sb.from('firms').update(u).eq('id',id);if(error)return fail(error);toast('Saved');loadFirms();};
+  $('eList').onclick=()=>addToList('firms',[id]);
+  $('cFind').onclick=async()=>{const b=$('cFind');b.disabled=true;b.textContent='Looking…';const {data,error}=await sb.functions.invoke('find-people',{body:{firm_id:id}});b.disabled=false;b.textContent='Find people';
+    if(error||data?.error){$('cFindMsg').textContent=data?.error||'Find people is not available right now.';return}
+    toast(data.added?`${data.added} people added`:'No new people found');openFirm(id);loadStats()};
   $('cAdd').onclick=()=>$('cNew').classList.toggle('hide');
-  $('nSave').onclick=async()=>{if(!$('nName').value.trim())return toast('Add a name');const {error}=await sb.from('contacts').insert({firm_id:id,name:$('nName').value.trim(),title:$('nTitle').value||null,email:$('nEmail').value||null,linkedin:$('nLi').value||null,source:me.email});if(error)return fail(error);toast('Contact added');openFirm(id)};
+  $('nSave').onclick=async()=>{if(!$('nName').value.trim())return toast('Add a name');const {error}=await sb.from('contacts').insert({firm_id:id,name:$('nName').value.trim(),title:$('nTitle').value||null,email:$('nEmail').value||null,linkedin:$('nLi').value||null,source:me.email});if(error)return fail(error);toast('Person added');openFirm(id)};
   $('oAdd').onclick=async()=>{const {error}=await sb.from('outreach').insert({firm_id:id,product_id:$('oProd').value||null,channel:$('oChan').value,notes:$('oNote').value||null});if(error)return fail(error);
     if(f.status==='Not contacted')await sb.from('firms').update({status:'Emailed'}).eq('id',id);toast('Logged');openFirm(id)};
 }
-$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const c=e.target.closest('[data-copy]');if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy))});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').classList.add('hide')});
-$('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Add investor</h2><button class="btn ghost" data-close aria-label="Close">✕</button></div><div class="kv"><div><label for="aName">Name</label><input id="aName"></div><div><label for="aDom">Website</label><input id="aDom" placeholder="example.com"></div><div><label for="aType">Type</label><input id="aType" placeholder="Family office"></div><div><label for="aCountry">Country</label><input id="aCountry"></div></div><div><label for="aDeals">What they've backed</label><textarea id="aDeals"></textarea></div><button class="btn pri" id="aSave" style="margin-top:12px">Add</button>`;$('drawer').classList.remove('hide');
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const pl=e.target.closest('[data-plist]');if(pl)addToList('people',[+pl.dataset.plist]);const c=e.target.closest('[data-copy]');if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy))});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').classList.contains('hide'))closeModal();else $('drawer').classList.add('hide')});
+$('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Add firm</h2><button class="btn ghost" data-close aria-label="Close">✕</button></div><div class="kv"><div><label for="aName">Name</label><input id="aName"></div><div><label for="aDom">Website</label><input id="aDom" placeholder="example.com"></div><div><label for="aType">Type</label><input id="aType" placeholder="Family office"></div><div><label for="aCountry">Country</label><input id="aCountry"></div></div><div><label for="aDeals">What they've backed</label><textarea id="aDeals"></textarea></div><button class="btn pri" id="aSave" style="margin-top:12px">Add</button>`;$('drawer').classList.remove('hide');
   $('aSave').onclick=async()=>{const n=$('aName').value.trim();if(!n)return toast('Add a name');const {data,error}=await sb.from('firms').insert({name:n,domain:$('aDom').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,'')||null,firm_type:$('aType').value||null,country:$('aCountry').value||null,deal_history:$('aDeals').value||null,segment:['Added by team'],source:me.email}).select('id').single();if(error)return fail(error);toast('Added');loadStats();openFirm(data.id)}};
 
 /* ---------- CSV export ---------- */
 function download(name,rows){const csv=Papa.unparse(rows);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
-$('exportFirms').onclick=async()=>{toast('Preparing export…');const out=[];for(let p=0;p<40;p++){const {data,error}=await firmQuery('name,domain,firm_type,country,city,employees,status,priority,segment,why_fit,deal_history,linkedin').order('name').range(p*1000,p*1000+999);if(error)return fail(error);out.push(...data.map(f=>({...f,segment:arrStr(f.segment)})));if(data.length<1000)break}download('investors.csv',out)};
-
-/* ---------- contacts ---------- */
-async function loadContacts(){let q=sb.from('contacts').select('id,name,title,email,email_confidence,status,linkedin,firm_id,firms(name,country)',{count:'exact'});
-  const t=$('cq').value.trim().replace(/[,()%]/g,' ');if(t)q=q.or(['name','title','email'].map(c=>`${c}.ilike.%${t}%`).join(','));
-  if($('cStatus').value)q=q.eq('status',$('cStatus').value);if($('cEmail').value)q=q.not('email','is',null);
-  const {data,count,error}=await q.order('name').range(cPage*PAGE,cPage*PAGE+PAGE-1);if(error)return fail(error);
-  $('contactRows').innerHTML=data.map(c=>`<tr data-firm="${c.firm_id??''}"><td><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.title||'')}</div></td><td>${esc(c.firms?.name||'')}<div class="sub">${esc(c.firms?.country||'')}</div></td><td>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}">Copy</button>`:'<span class="muted">None</span>'}</td><td>${pill(c.status)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No contacts match.</td></tr>';
-  $('contactCount').textContent=`${num(cPage*PAGE+(data.length?1:0))}–${num(cPage*PAGE+data.length)} of ${num(count)}`;$('cprev').disabled=cPage===0;$('cnext').disabled=(cPage+1)*PAGE>=count}
-const refC=()=>{cPage=0;loadContacts()};$('cq').addEventListener('input',debounce(refC));['cStatus','cEmail'].forEach(i=>$(i).addEventListener('change',refC));
-$('cprev').onclick=()=>{cPage--;loadContacts()};$('cnext').onclick=()=>{cPage++;loadContacts()};
-$('contactRows').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.stopPropagation();return navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy))}const r=e.target.closest('tr[data-firm]');if(r&&r.dataset.firm)openFirm(+r.dataset.firm)});
-$('exportContacts').onclick=async()=>{const out=[];for(let p=0;p<40;p++){const {data,error}=await sb.from('contacts').select('name,title,email,email_confidence,status,linkedin,firms(name,domain,country)').order('name').range(p*1000,p*1000+999);if(error)return fail(error);out.push(...data.map(c=>({name:c.name,title:c.title,email:c.email,confidence:c.email_confidence,status:c.status,linkedin:c.linkedin,firm:c.firms?.name,website:c.firms?.domain,country:c.firms?.country})));if(data.length<1000)break}download('contacts.csv',out)};
-
 /* ---------- pipeline ---------- */
 async function loadBoard(){const {data,error}=await sb.from('firms').select('id,name,country,firm_type,status').in('status',BOARD).order('updated_at',{ascending:false}).limit(1000);if(error)return fail(error);
   $('board').innerHTML=BOARD.map(s=>{const it=data.filter(f=>f.status===s);return `<div class="col"><h3>${esc(s)}<span class="muted">${it.length}</span></h3>${it.map(f=>`<div class="card" data-id="${f.id}"><b>${esc(f.name)}</b><span>${esc([f.firm_type,f.country].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`}).join('')}
