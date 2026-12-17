@@ -1,4 +1,4 @@
-# Deal research runbook (sector sweeps)
+# Deal research runbook (sector sweeps and firm-by-firm)
 
 Goal: build proven deal history for Links Capital Finder. Only firms with recorded deals are recommended in the app, so every real deal added makes the tool more useful.
 Supabase project `mufmcxwekkpwwhbnlqgo`. Progress lives in `public.research_sweeps`.
@@ -19,6 +19,16 @@ Supabase project `mufmcxwekkpwwhbnlqgo`. Progress lives in `public.research_swee
 4. Set scale for new funders: `update public.firms set scale = 'Large institution' | 'Specialist / mid-size' where name = ...`. Large = big banks, major asset managers, insurers, sovereign funds, government. Specialist / mid-size = specialist lenders, boutique and mid-market funds, family offices, platforms.
 5. Update the sweep row: `runs = runs + 1, deals_added = deals_added + <n>, last_run = now(), notes = '<which queries and years were covered, what to try next>'`. Use notes from the previous run to avoid repeating the same searches.
 6. Report: deals added this run, total deals, total proven firms (`select count(*), count(distinct firm_id) from public.deals`).
+
+## Firm-by-firm research (worldwide)
+Sector sweeps only find firms that appear in deal news, which leaves most of the database (Thailand, India, the Gulf, the US...) with no deals. This mode works through every investor firm, one country at a time.
+
+1. `select * from public.next_firms_to_research(25);` It returns up to 25 unresearched firms from the least-covered country (real estate investors and family offices first, then PE/VC, larger firms first). Pass a country to override, e.g. `next_firms_to_research(25, 'Thailand')`.
+2. For each firm, find what it has actually invested in or lent to: its website portfolio / track record / news pages (fetch `https://<domain>`), press releases, and searches such as `"<firm name>" invests`, `"<firm name>" acquires`, `"<firm name>" portfolio`, `"<firm name>" fund`. Local-language sources are fine (e.g. Thai press: Bangkok Post, The Nation, Prachachat; Gulf: Zawya, Arabian Business; India: Economic Times, VCCircle). Spend about two searches per firm; skip quickly if nothing turns up.
+3. Record each named deal with `public.add_deal(..., p_currency)` as in step 3 above. Put the deal's own currency in the last argument (`'THB'`, `'USD'`, `'EUR'`, `'AED'`, `'INR'`...) and the amount in millions of that currency. Use the firm's exact existing name and domain so the deal attaches to the right row. Asset class and tags should describe the deal (e.g. "Residential development", "Hospitality", "Fintech", "Logistics") plus the country and city, so the matcher can find it for any future deal type.
+4. Mark every firm you looked at, deals or not: `select public.mark_firms_researched(array[<ids>], '<short note, e.g. no public deals found; website has no portfolio>');` (firms that got a deal are marked automatically, but marking them again is harmless).
+5. Set `scale` on firms you recorded deals for (as in step 4 above).
+6. Report coverage: `select * from public.research_coverage() where researched > 0 order by researched desc limit 15;`
 
 ## Rules
 - Research only: never contact anyone, never use Lusha, never send email.
