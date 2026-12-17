@@ -103,6 +103,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
   <nav class="side" aria-label="Main">
     <div class="logo"><i>L</i>Capital Finder</div>
     <a href="#firms" data-v="firms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Firms</a>
+    <a href="#introducers" data-v="introducers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11l3 3 7-7"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0"/></svg>Introducers</a>
     <a href="#match" data-v="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h6l2-5 2 10 2-5h4"/></svg>Match a deal</a>
     <a href="#people" data-v="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>People</a>
     <a href="#warm" data-v="warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg>Warm connections</a>
@@ -116,7 +117,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
   <main>
 
 <style>
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .stat b{display:block;font:700 26px/1.1 "Inter Tight";letter-spacing:-.02em}
 .stat span{font-size:13px;color:var(--ink2)}
@@ -165,7 +166,7 @@ td .sub{font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack-t thead{display:none}.stack-t tr{display:grid;padding:8px 4px;border-bottom:1px solid #eef1f5}.stack-t td{border:0;padding:3px 10px}.stack-t td.opt{display:none}}
 </style>
 <section id="v-firms" class="view">
-  <div class="top"><div><h1>Firms</h1><p>Search family offices, private equity, lenders and real estate investors worldwide.</p></div>
+  <div class="top"><div><h1 id="firmsH">Firms</h1><p id="firmsP">Search family offices, private equity, lenders and real estate investors worldwide.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-export="firms">Export CSV</button><button class="btn pri" id="addFirm">Add firm</button></div></div>
   <div class="stats" id="stats"></div>
   <div class="finder">
@@ -282,7 +283,7 @@ td .sub{font-size:13px;color:var(--mute)}
   <div class="panel stack" style="max-width:760px">
     <p style="margin:0">Columns we recognise for <b>investors</b>: name, website, type, country, city, employees, linkedin, notes, deal history. For <b>contacts</b>: name, firm, website, title, email, linkedin.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-      <div style="flex:1"><label for="impKind">What's in the file</label><select id="impKind"><option value="firms">Investors</option><option value="contacts">Contacts</option></select></div>
+      <div style="flex:1"><label for="impKind">What's in the file</label><select id="impKind"><option value="firms">Investors</option><option value="introducers">Introducers (wealth managers, IFAs)</option><option value="contacts">Contacts</option></select></div>
       <div style="flex:2"><label for="impList">Add to list</label><input id="impList" placeholder="e.g. Conference Jan 2027"></div>
     </div>
     <input id="impFile" type="file" accept=".csv">
@@ -355,9 +356,11 @@ function show(s){me=s?.user||null;const ok=me&&okEmail(me.email||'');
 
 /* ---------- routing ---------- */
 const views=['firms','match','people','warm','backers','lists','pipeline','deals','import'];
-function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),v=views.includes(h)?h:'firms';
+function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),v=views.includes(h)?h:'firms',intro=h==='introducers';
+  if(v==='firms'){const st=FIND.firms.state,k=String(st.kinds||'');if(intro&&k!=='Introducer'){FIND.firms.state={kinds:['Introducer']};$('firms-q').value='';buildFilters('firms')}else if(!intro&&k==='Introducer'){delete st.kinds;buildFilters('firms')}
+    $('firmsH').textContent=intro?'Introducers':'Firms';$('firmsP').textContent=intro?'Wealth managers, IFAs, placement agents and introducers who can bring their clients to our deals. They are kept out of deal matching.':'Search family offices, private equity, lenders and real estate investors worldwide.'}
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===(intro?'introducers':v)));
   ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:loadBoard,deals:loadDeals})[v]?.();}
 addEventListener('hashchange',route);
 
@@ -365,7 +368,7 @@ async function boot(){
   await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets()]);buildFilters('firms');buildFilters('people');route();gmailReturn();}
 
 async function loadStats(){const {data,error}=await sb.rpc('db_stats');if(error)return fail(error);stats=data;
-  $('stats').innerHTML=[['Firms',num(data.firms)],['People',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('stats').innerHTML=[['Firms',num(data.firms)],['Introducers',num(data.introducers||0)],['People',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
 }
 
 /* ---------- firm and people search ---------- */
@@ -374,18 +377,21 @@ const newF=()=>({state:{},page:0,sel:new Set(),total:0,seq:0});
 const FIND={firms:newF(),people:newF()};
 let lists=[],saved=[],dealAssets=[];
 async function loadAssets(){const {data,error}=await sb.from('deals').select('asset_class').limit(5000);if(error)return fail(error);dealAssets=[...new Set(data.map(d=>d.asset_class).filter(Boolean))].sort()}
+const INTRO_RE=/(wealth manag|introducer|placement agent|financial advis|financial planner|\bIFA\b|capital advisor|corporate finance|private bank)/i;
+const TYPE_SUGGEST=['Family office','Private equity / VC','Real estate investor','Specialist lender','Private credit','Wealth manager','IFA','Investment introducer','Placement agent','Private bank'];
+document.body.insertAdjacentHTML('beforeend',`<datalist id="typeList">${TYPE_SUGGEST.map(t=>`<option value="${t}">`).join('')}</datalist>`);
 const SENIOR=[['founder','Founder'],['partner','Partner'],['c-suite','C-suite'],['vice president','Vice president'],['director','Director']];
 const FACETS=k=>{const types=Object.keys(stats?.by_type||{}).filter(t=>t!=='Other'),same=a=>a.map(x=>[x,x]);return k==='firms'?[
   ['proven','Deal history','flag',[['proven','Has a recorded deal'],['has_people','Has people listed'],['has_email','Has a contact email'],['warm','We know someone there']]],
   ['instruments','Has provided','multi',same(['Senior debt','Mezzanine','Equity','Funding line to lenders','Guarantee'])],['assets','Has backed','multi',same(dealAssets)],['deal','Deal size and year','deal'],
-  ['types','Type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Staff','range'],
+  ['kinds','Investors or introducers','multi',same(['Investor','Introducer'])],['types','Type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Staff','range'],
   ['scales','Scale','multi',same(['Large institution','Specialist / mid-size'])],['segments','Source list','multi',same(stats?.segments||[])],['list','Our lists','list'],['statuses','Status','multi',same(STATUSES)]]:[
   ['proven','Firm and email','flag',[['proven','At a firm with a recorded deal'],['has_email','Has an email'],['warm','Already a LinkedIn connection']]],
   ['title','Job title','text','e.g. real estate, investment'],['seniority','Seniority','multi',SENIOR],['firm','Firm name','text','e.g. Maslow'],
-  ['types','Firm type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Firm staff','range'],
+  ['kinds','Investors or introducers','multi',same(['Investor','Introducer'])],['types','Firm type','multi',same(types)],['countries','Country','multi',same(stats?.country_list||[]),1],['city','City','text','e.g. London'],['staff','Firm staff','range'],
   ['instruments','Has provided','multi',same(['Senior debt','Mezzanine','Equity','Funding line to lenders','Guarantee'])],['assets','Has backed','multi',same(dealAssets)],['deal','Deal size and year','deal'],
   ['list','Our lists','list'],['statuses','Status','multi',same(STATUSES)]]};
-function buildFilters(k){const st=FIND[k].state,open=new Set([...$(k+'-filters').querySelectorAll('details[open]')].map(d=>d.dataset.f));if(!open.size)['proven','types','title','seniority',...(k==='firms'?['instruments','deal']:[])].forEach(x=>open.add(x));
+function buildFilters(k){const st=FIND[k].state,open=new Set([...$(k+'-filters').querySelectorAll('details[open]')].map(d=>d.dataset.f));if(!open.size)['proven','kinds','types','title','seniority',...(k==='firms'?['instruments','deal']:[])].forEach(x=>open.add(x));
   $(k+'-filters').innerHTML=FACETS(k).map(([f,label,kind,o,find])=>{const cur=st[f];let n=0,body='';
     if(kind==='flag'){n=o.filter(([x])=>st[x]==='1').length;body=o.map(([x,l])=>`<label class="ck"><input type="checkbox" data-flag="${x}" ${st[x]==='1'?'checked':''}>${esc(l)}</label>`).join('')}
     if(kind==='multi'){n=(cur||[]).length;const on=new Set(cur||[]);const ordered=[...o.filter(x=>on.has(x[0])),...o.filter(x=>!on.has(x[0]))];body=(find?`<input type="search" data-find aria-label="Find ${esc(label.toLowerCase())}" placeholder="Find" style="margin-top:8px">`:'')+`<div class="opts">${ordered.map(([v,l])=>`<label class="ck"><input type="checkbox" data-multi="${f}" value="${esc(v)}" ${on.has(v)?'checked':''}>${esc(l)}</label>`).join('')}</div>`}
@@ -407,7 +413,7 @@ async function run(k){const F=FIND[k],seq=++F.seq;chips(k);selUi(k);$(k+'-count'
   const b=document.querySelectorAll(`[data-k="${k}"][data-pg]`);b[0].disabled=F.page===0;b[1].disabled=(F.page+1)*PAGE>=F.total;selUi(k);k==='firms'?teamContact(r.map(x=>x.id),[]):teamContact([],r.map(x=>x.id))}
 const loadFirms=()=>run('firms'),loadPeople=()=>run('people');
 const ckCell=(k,x)=>`<td><input type="checkbox" data-sel="${x.id}" ${FIND[k].sel.has(x.id)?'checked':''} aria-label="Select ${esc(x.name)}"></td>`;
-const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.warm?` <span class="pill warm">${f.warm} known</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}<div class="sub">${esc(f.domain||'')}</div><span data-tcf="${f.id}"></span></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
+const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.warm?` <span class="pill warm">${f.warm} known</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}${f.kind==='Introducer'?' <span class="pill">Introducer</span>':''}<div class="sub">${esc(f.domain||'')}</div><span data-tcf="${f.id}"></span></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
 const personRow=c=>`<tr data-firm="${c.firm_id??''}" data-person="${c.id}">${ckCell('people',c)}<td><div class="nm">${esc(c.name)}${c.linkedin?` <a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">LinkedIn</a>`:''}${c.warm?' <span class="pill warm">Connected</span>':''}</div><div class="sub">${esc(c.title||'')}</div><span data-tcp="${c.id}"></span></td><td><button class="lnk" data-openfirm="${c.firm_id??''}">${esc(c.firm||'')}</button>${c.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc(c.firm_type||'')}</div></td><td class="opt">${esc([c.city,c.country].filter(Boolean).join(', '))}</td><td><div>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}" data-cid="${c.id}">Copy</button>`:`<button class="copy" data-reveal="email" data-rid="${c.id}">Get email</button>`}</div><div style="margin-top:4px">${c.phone?`${esc(c.phone)} <button class="copy" data-copy="${esc(c.phone)}" data-cid="${c.id}" data-what="Phone number">Copy</button>`:`<button class="copy" data-reveal="phone" data-rid="${c.id}">Get phone</button>`}</div></td><td>${pill(c.status)}</td></tr>`;
 function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolist="${k}"]`);b.disabled=!n;$(k+'-sel').textContent=n?`${num(n)} selected`:'';const a=document.querySelector(`[data-all="${k}"]`),r=FIND[k].rows||[];a.checked=!!r.length&&r.every(x=>FIND[k].sel.has(x.id))}
 ['firms','people'].forEach(k=>{const F=FIND[k],box=$(k+'-filters'),go=debounce(()=>rerun(k),300);
@@ -503,7 +509,7 @@ async function openFirm(id){
   <div class="kv">
     <div><label for="eStatus">Status</label><select id="eStatus">${opt(STATUSES,f.status)}</select></div>
     <div><label for="ePri">Priority</label><select id="ePri">${opt(['','A','B','C','Watch'],f.priority||'')}</select></div>
-    <div><label for="eType">Type</label><input id="eType" value="${esc(f.firm_type||'')}"></div>
+    <div><label for="eType">Type</label><input id="eType" list="typeList" value="${esc(f.firm_type||'')}"></div>
     <div><label for="eTicket">Ticket range (£m)</label><div style="display:flex;gap:6px"><input id="eTmin" type="number" placeholder="Min" value="${f.ticket_min_m??''}"><input id="eTmax" type="number" placeholder="Max" value="${f.ticket_max_m??''}"></div></div>
     <div><label for="eAssets">Asset classes</label><input id="eAssets" value="${esc(arrStr(f.asset_classes))}" placeholder="UK residential, Private credit"></div>
     <div><label for="eInstr">Instruments</label><input id="eInstr" value="${esc(arrStr(f.instruments))}" placeholder="Equity, Mezzanine"></div>
@@ -541,7 +547,7 @@ async function openFirm(id){
 }
 $('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const pl=e.target.closest('[data-plist]');if(pl)addToList('people',[+pl.dataset.plist]);const c=e.target.closest('[data-copy]');if(c)copyEmail(c);const cl=e.target.closest('[data-claim]');if(cl)claim(+cl.dataset.claim,+cl.dataset.f);const rv=e.target.closest('[data-reveal]');if(rv)reveal(rv);const of=e.target.closest('[data-openfirm]');if(of)openFirm(+of.dataset.openfirm)});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').classList.contains('hide'))closeModal();else $('drawer').classList.add('hide')});
-$('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Add firm</h2><button class="btn ghost" data-close aria-label="Close">✕</button></div><div class="kv"><div><label for="aName">Name</label><input id="aName"></div><div><label for="aDom">Website</label><input id="aDom" placeholder="example.com"></div><div><label for="aType">Type</label><input id="aType" placeholder="Family office"></div><div><label for="aCountry">Country</label><input id="aCountry"></div></div><div><label for="aDeals">What they've backed</label><textarea id="aDeals"></textarea></div><button class="btn pri" id="aSave" style="margin-top:12px">Add</button>`;$('drawer').classList.remove('hide');
+$('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Add firm</h2><button class="btn ghost" data-close aria-label="Close">✕</button></div><div class="kv"><div><label for="aName">Name</label><input id="aName"></div><div><label for="aDom">Website</label><input id="aDom" placeholder="example.com"></div><div><label for="aType">Type</label><input id="aType" list="typeList" placeholder="Family office" value="${location.hash==='#introducers'?'Wealth manager':''}"></div><div><label for="aCountry">Country</label><input id="aCountry"></div></div><div><label for="aDeals">What they've backed</label><textarea id="aDeals"></textarea></div><button class="btn pri" id="aSave" style="margin-top:12px">Add</button>`;$('drawer').classList.remove('hide');
   $('aSave').onclick=async()=>{const n=$('aName').value.trim();if(!n)return toast('Add a name');const {data,error}=await sb.from('firms').insert({name:n,domain:$('aDom').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,'')||null,firm_type:$('aType').value||null,country:$('aCountry').value||null,deal_history:$('aDeals').value||null,segment:['Added by team'],source:me.email}).select('id').single();if(error)return fail(error);toast('Added');loadStats();openFirm(data.id)}};
 
 /* ---------- CSV export ---------- */
@@ -653,9 +659,9 @@ $('newDeal').onclick=()=>{location.hash='match'};
 $('impGo').onclick=()=>{const f=$('impFile').files[0];if(!f)return toast('Choose a CSV file');const kind=$('impKind').value,list=$('impList').value.trim()||'Imported '+new Date().toLocaleDateString('en-GB');
   Papa.parse(f,{header:true,skipEmptyLines:true,complete:async r=>{const g=(o,...ks)=>{for(const k of ks){const hit=Object.keys(o).find(x=>x.trim().toLowerCase()===k);if(hit&&o[hit])return String(o[hit]).trim()}return null};
     const dom=s=>s?s.toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,''):null;let ok=0,skip=0;
-    if(kind==='firms'){for(const o of r.data){const name=g(o,'name','firm','company');if(!name){skip++;continue}const d=dom(g(o,'website','domain'));
+    if(kind==='firms'||kind==='introducers'){for(const o of r.data){const name=g(o,'name','firm','company');if(!name){skip++;continue}const d=dom(g(o,'website','domain'));
         if(d){const {data:ex}=await sb.from('firms').select('id,segment').eq('domain',d).maybeSingle();if(ex){await sb.from('firms').update({segment:[...new Set([...(ex.segment||[]),list])]}).eq('id',ex.id);skip++;continue}}
-        const {error}=await sb.from('firms').insert({name,domain:d,firm_type:g(o,'type','firm type'),country:g(o,'country'),city:g(o,'city'),employees:parseInt(g(o,'employees','size'))||null,linkedin:g(o,'linkedin'),notes:g(o,'notes'),deal_history:g(o,'deal history','deals'),segment:[list],source:'Import by '+me.email});error?skip++:ok++}}
+        const {error}=await sb.from('firms').insert({name,domain:d,firm_type:kind==='introducers'?(INTRO_RE.test(g(o,'type','firm type')||'')?g(o,'type','firm type'):'Investment introducer'):g(o,'type','firm type'),country:g(o,'country'),city:g(o,'city'),employees:parseInt(g(o,'employees','size'))||null,linkedin:g(o,'linkedin'),notes:g(o,'notes'),deal_history:g(o,'deal history','deals'),segment:[list],source:'Import by '+me.email});error?skip++:ok++}}
     else{for(const o of r.data){const name=g(o,'name','contact');if(!name){skip++;continue}const email=g(o,'email');if(email){const {data:ex}=await sb.from('contacts').select('id').ilike('email',email).maybeSingle();if(ex){skip++;continue}}
         const d=dom(g(o,'website','domain'));let fid=null;if(d)fid=(await sb.from('firms').select('id').eq('domain',d).maybeSingle()).data?.id;
         if(!fid&&g(o,'firm','company')){const fn=g(o,'firm','company');fid=(await sb.from('firms').select('id').ilike('name',fn).limit(1).maybeSingle()).data?.id;if(!fid)fid=(await sb.from('firms').insert({name:fn,domain:d,segment:[list],source:'Import by '+me.email}).select('id').single()).data?.id}
