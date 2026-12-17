@@ -153,6 +153,7 @@ td .sub{font-size:13px;color:var(--mute)}
 .active .chip button{min-width:24px;min-height:24px}
 .warm{background:#fff1e6;color:#a44a12}
 .fit{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.fit .on{background:var(--accbg);border-color:var(--acc);color:var(--acc2)}
+.tc{display:block;margin-top:4px;font-size:12.5px;color:#a44a12;font-weight:600}.tc.me{color:var(--ink2);font-weight:500}
 .ok{background:#e3f6f0;color:#0c8569}
 .seg{text-transform:capitalize}
 .lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -234,8 +235,11 @@ td .sub{font-size:13px;color:var(--mute)}
 </section>
 
 <section id="v-warm" class="view hide">
-  <div class="top"><div><h1>Warm connections</h1><p>Find the investors you already know on LinkedIn.</p></div><button class="btn" id="warmOpen">See people we know</button></div>
-  <div class="panel" style="max-width:820px"><ol style="margin:0 0 14px;padding-left:20px;line-height:1.7"><li>In LinkedIn, open Settings, then Data privacy, then Get a copy of your data.</li><li>Choose Connections. LinkedIn emails you a file, usually within minutes.</li><li>Unzip it and choose <b>Connections.csv</b> here.</li></ol>
+  <div class="top"><div><h1>Warm connections</h1><p>See which investors your team already knows.</p></div><button class="btn" id="warmOpen">See people we know</button></div>
+  <div class="panel" style="max-width:820px;margin-bottom:14px"><h2 style="font-size:18px">Gmail</h2><p style="margin:6px 0 12px;color:var(--ink2)">Connect once. Every 15 minutes the app checks who you've emailed and who has replied, so your warm connections and the team's contact history stay up to date.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" id="gmGo" disabled>Connect Gmail</button><button class="btn hide" id="gmSync">Check now</button><button class="btn ghost hide" id="gmOff">Disconnect</button><span class="muted" id="gmMsg" role="status">Checking…</span></div>
+    <p class="muted" style="font-size:13.5px;margin:12px 0 0">It sees who each email was to or from, the date and the subject line, but can't open the email itself. Only names, addresses and dates at firms in this database are saved, and your teammates can see those.</p></div>
+  <div class="panel" style="max-width:820px"><h2 style="font-size:18px">LinkedIn</h2><p style="margin:6px 0 12px;color:var(--ink2)">LinkedIn doesn't let apps like this one read your connections, so this starts with a file you upload once. After that, if LinkedIn's "accepted your invitation" emails arrive in your connected Gmail, new connections are added from those.</p><ol style="margin:0 0 14px;padding-left:20px;line-height:1.7"><li>In LinkedIn, open Settings, then Data privacy, then Get a copy of your data.</li><li>Choose Connections. LinkedIn emails you a file, usually within minutes.</li><li>Unzip it and choose <b>Connections.csv</b> here.</li></ol>
     <label for="warmFile">Connections.csv</label><input id="warmFile" type="file" accept=".csv">
     <p class="muted" style="font-size:13.5px;margin:8px 0 0">Names, firms and profile links are checked against the database. Only the people you save below are kept, and email addresses in the file are never used.</p>
     <p id="warmMsg" role="status" style="margin:10px 0 0"></p></div>
@@ -354,11 +358,11 @@ const views=['firms','match','people','warm','backers','lists','pipeline','deals
 function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),v=views.includes(h)?h:'firms';
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,pipeline:loadBoard,deals:loadDeals})[v]?.();}
+  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:loadBoard,deals:loadDeals})[v]?.();}
 addEventListener('hashchange',route);
 
 async function boot(){
-  await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets()]);buildFilters('firms');buildFilters('people');route();}
+  await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets()]);buildFilters('firms');buildFilters('people');route();gmailReturn();}
 
 async function loadStats(){const {data,error}=await sb.rpc('db_stats');if(error)return fail(error);stats=data;
   $('stats').innerHTML=[['Firms',num(data.firms)],['People',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
@@ -400,11 +404,11 @@ async function run(k){const F=FIND[k],seq=++F.seq;chips(k);selUi(k);$(k+'-count'
   F.total=data.total;const r=data.rows;F.rows=r;
   $(k+'-rows').innerHTML=r.map(k==='firms'?firmRow:personRow).join('')||`<tr><td colspan="7" class="muted">Nothing matches. Try removing a filter.</td></tr>`;
   $(k+'-count').textContent=r.length?`${num(F.page*PAGE+1)}–${num(F.page*PAGE+r.length)} of ${num(F.total)}`:'0 results';
-  const b=document.querySelectorAll(`[data-k="${k}"][data-pg]`);b[0].disabled=F.page===0;b[1].disabled=(F.page+1)*PAGE>=F.total;selUi(k)}
+  const b=document.querySelectorAll(`[data-k="${k}"][data-pg]`);b[0].disabled=F.page===0;b[1].disabled=(F.page+1)*PAGE>=F.total;selUi(k);k==='firms'?teamContact(r.map(x=>x.id),[]):teamContact([],r.map(x=>x.id))}
 const loadFirms=()=>run('firms'),loadPeople=()=>run('people');
 const ckCell=(k,x)=>`<td><input type="checkbox" data-sel="${x.id}" ${FIND[k].sel.has(x.id)?'checked':''} aria-label="Select ${esc(x.name)}"></td>`;
-const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.warm?` <span class="pill warm">${f.warm} known</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}<div class="sub">${esc(f.domain||'')}</div></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
-const personRow=c=>`<tr data-firm="${c.firm_id??''}">${ckCell('people',c)}<td><div class="nm">${esc(c.name)}${c.linkedin?` <a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">LinkedIn</a>`:''}${c.warm?' <span class="pill warm">Connected</span>':''}</div><div class="sub">${esc(c.title||'')}</div></td><td><button class="lnk">${esc(c.firm||'')}</button>${c.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc(c.firm_type||'')}</div></td><td class="opt">${esc([c.city,c.country].filter(Boolean).join(', '))}</td><td>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}">Copy</button>`:`<span class="muted">${c.email_available?'In Lusha':'None'}</span>`}</td><td>${pill(c.status)}</td></tr>`;
+const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.warm?` <span class="pill warm">${f.warm} known</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}<div class="sub">${esc(f.domain||'')}</div><span data-tcf="${f.id}"></span></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
+const personRow=c=>`<tr data-firm="${c.firm_id??''}">${ckCell('people',c)}<td><div class="nm">${esc(c.name)}${c.linkedin?` <a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">LinkedIn</a>`:''}${c.warm?' <span class="pill warm">Connected</span>':''}</div><div class="sub">${esc(c.title||'')}</div><span data-tcp="${c.id}"></span></td><td><button class="lnk">${esc(c.firm||'')}</button>${c.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc(c.firm_type||'')}</div></td><td class="opt">${esc([c.city,c.country].filter(Boolean).join(', '))}</td><td>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}" data-cid="${c.id}">Copy</button>`:`<span class="muted">${c.email_available?'In Lusha':'None'}</span>`}</td><td>${pill(c.status)}</td></tr>`;
 function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolist="${k}"]`);b.disabled=!n;$(k+'-sel').textContent=n?`${num(n)} selected`:'';const a=document.querySelector(`[data-all="${k}"]`),r=FIND[k].rows||[];a.checked=!!r.length&&r.every(x=>FIND[k].sel.has(x.id))}
 ['firms','people'].forEach(k=>{const F=FIND[k],box=$(k+'-filters'),go=debounce(()=>rerun(k),300);
   $(k+'-q').addEventListener('input',e=>{setF(k,'q',e.target.value.trim());go()});
@@ -412,7 +416,7 @@ function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolis
   box.addEventListener('input',e=>{const t=e.target;if('find' in t.dataset){const q=t.value.toLowerCase();t.parentElement.querySelectorAll('.ck').forEach(l=>l.classList.toggle('hide',!l.textContent.toLowerCase().includes(q)))}else if(t.dataset.text&&t.tagName==='INPUT'){setF(k,t.dataset.text,t.value.trim());go()}});
   box.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){F.state={};$(k+'-q').value='';$(k+'-saved').value='';buildFilters(k);rerun(k)}});
   $(k+'-active').addEventListener('click',e=>{const b=e.target.closest('[data-drop]');if(!b)return;const f=b.dataset.drop,v=F.state[f];setF(k,f,Array.isArray(v)?v.filter(x=>x!==b.dataset.v):null);buildFilters(k);rerun(k)});
-  $(k+'-rows').addEventListener('click',e=>{const s=e.target.closest('[data-sel]');if(s){s.checked?F.sel.add(+s.dataset.sel):F.sel.delete(+s.dataset.sel);return selUi(k)}if(e.target.closest('a'))return;const c=e.target.closest('[data-copy]');if(c)return navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy));if(e.target.closest('td')?.querySelector('[data-sel]'))return;const r=e.target.closest('tr[data-firm]');if(r&&r.dataset.firm)openFirm(+r.dataset.firm)});
+  $(k+'-rows').addEventListener('click',e=>{const s=e.target.closest('[data-sel]');if(s){s.checked?F.sel.add(+s.dataset.sel):F.sel.delete(+s.dataset.sel);return selUi(k)}if(e.target.closest('a'))return;const c=e.target.closest('[data-copy]');if(c)return copyEmail(c);if(e.target.closest('td')?.querySelector('[data-sel]'))return;const r=e.target.closest('tr[data-firm]');if(r&&r.dataset.firm)openFirm(+r.dataset.firm)});
   document.querySelector(`[data-all="${k}"]`).onchange=e=>{(F.rows||[]).forEach(x=>e.target.checked?F.sel.add(x.id):F.sel.delete(x.id));$(k+'-rows').querySelectorAll('[data-sel]').forEach(c=>c.checked=e.target.checked);selUi(k)};
   document.querySelector(`[data-filt="${k}"]`).onclick=()=>box.classList.toggle('open');
   document.querySelectorAll(`[data-k="${k}"][data-pg]`).forEach(b=>b.onclick=()=>{F.page+=+b.dataset.pg;run(k)});
@@ -449,6 +453,20 @@ $('savedCards').addEventListener('click',async e=>{const o=e.target.closest('[da
   if(d){const {error}=await sb.from('saved_searches').delete().eq('id',d.dataset.ds);if(error)return fail(error);await loadSaved();toast('Saved search deleted')}});
 function saveSearch(k){if(!Object.keys(FIND[k].state).length)return toast('Add a filter or search first');ask('Save this search','<div><label for="mdName">Name</label><input id="mdName" required maxlength="80" placeholder="e.g. UK property lenders"></div>','Save search',async()=>{const {error}=await sb.from('saved_searches').insert({name:$('mdName').value.trim(),kind:k,filters:FIND[k].state});if(error){fail(error);return false}await loadSaved();toast('Search saved')})}
 
+/* ---------- who on the team has contacted them ---------- */
+const TC={};
+const who=e=>e===me?.email?'You':esc((e||'').split('@')[0].split(/[._]/).map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' '));
+const dayOf=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const tcText=(t,firm)=>{const w=who(t.by),p=firm&&t.person?' '+esc(t.person):'',n=dayOf(t.on);return t.ch==='Claimed'?`${w} plan${w==='You'?'':'s'} to contact${p} (${n})`:`${w} ${({Email:'emailed',Call:'called',Meeting:'met',LinkedIn:'messaged',Intro:'was introduced to'})[t.ch]||'contacted'}${p} on ${n}`};
+async function teamContact(firms,people,root=document){if(!firms.length&&!people.length)return;const {data,error}=await sb.rpc('team_contact',{p_firms:firms,p_people:people});if(error)return console.error(error);
+  people.forEach(i=>delete TC[i]);Object.assign(TC,data.people);const put=(a,m,f)=>root.querySelectorAll(`[${a}]`).forEach(x=>{const t=m[x.getAttribute(a)];x.className=t?'tc'+(t.by===me.email?' me':''):'';x.innerHTML=t?tcText(t,f):''});
+  if(firms.length)put('data-tcf',data.firms,1);if(people.length)put('data-tcp',data.people)}
+function copyEmail(b){const go=()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('Email copied'),()=>toast(b.dataset.copy)),t=TC[b.dataset.cid];
+  if(t&&t.by!==me.email)return ask('Already contacted',`<p><b>${tcText(t)}.</b> Check with them first so you don't both get in touch.</p>`,'Copy anyway',go);go()}
+async function claim(id,firm,force=false){const {data,error}=await sb.rpc('claim_person',{p_contact:id,p_force:force});if(error)return fail(error);
+  if(!data.ok)return ask('A teammate got there first',`<p><b>${tcText(data)}.</b></p>`,'Reserve anyway',()=>claim(id,firm,true));
+  toast('Reserved for you for 14 days');openFirm(firm)}
+
 /* ---------- firm drawer ---------- */
 const arrStr=a=>(a||[]).join(', '),strArr=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
 async function openFirm(id){
@@ -477,15 +495,15 @@ async function openFirm(id){
     <div id="cNew" class="hide stack" style="background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
       <div class="kv" style="margin:0"><div><label for="nName">Name</label><input id="nName"></div><div><label for="nTitle">Title</label><input id="nTitle"></div><div><label for="nEmail">Email</label><input id="nEmail" type="email"></div><div><label for="nLi">LinkedIn</label><input id="nLi"></div></div>
       <button class="btn pri" id="nSave">Save person</button></div>
-    ${(cs||[]).map(c=>`<div class="person"><div><b>${esc(c.name)}</b><div class="muted" style="font-size:13.5px">${esc([c.title,c.city].filter(Boolean).join(' · '))}</div>${c.email?`<div style="font-size:14px">${esc(c.email)}${c.email_confidence?` <span class="muted">(${esc(c.email_confidence)})</span>`:''}</div>`:''}</div><div style="display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end">${pill(c.status)}${c.email?`<button class="copy" data-copy="${esc(c.email)}">Copy email</button>`:''}${c.linkedin?`<a class="copy" href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener">LinkedIn</a>`:''}<button class="copy" data-plist="${c.id}">Add to list</button></div></div>`).join('')||'<p class="muted">No people yet.</p>'}
+    ${(cs||[]).map(c=>`<div class="person"><div><b>${esc(c.name)}</b><div class="muted" style="font-size:13.5px">${esc([c.title,c.city].filter(Boolean).join(' · '))}</div><span data-tcp="${c.id}"></span>${c.email?`<div style="font-size:14px">${esc(c.email)}${c.email_confidence?` <span class="muted">(${esc(c.email_confidence)})</span>`:''}</div>`:''}</div><div style="display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end">${pill(c.status)}${c.email?`<button class="copy" data-copy="${esc(c.email)}" data-cid="${c.id}">Copy email</button>`:''}${c.linkedin?`<a class="copy" href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener">LinkedIn</a>`:''}<button class="copy" data-claim="${c.id}" data-f="${id}">I'll contact</button><button class="copy" data-plist="${c.id}">Add to list</button></div></div>`).join('')||'<p class="muted">No people yet.</p>'}
   </div>
   <div class="sec"><h3>Activity</h3>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="oProd" aria-label="Deal"><option value="">Deal (optional)</option>${(prods||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select id="oChan" aria-label="Channel"><option>Email</option><option>Call</option><option>Meeting</option><option>LinkedIn</option><option>Intro</option></select></div>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">The whole team sees this. Emails appear by themselves for anyone who has connected Gmail.</p><select id="oWho" aria-label="Person" style="margin-bottom:8px"><option value="">Person (optional)</option>${(cs||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="oProd" aria-label="Deal"><option value="">Deal (optional)</option>${(prods||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select id="oChan" aria-label="Channel"><option>Email</option><option>Call</option><option>Meeting</option><option>LinkedIn</option><option>Intro</option></select></div>
     <input id="oNote" placeholder="What happened? e.g. Sent teaser, asked for data room" style="margin-top:8px">
     <button class="btn" id="oAdd" style="margin-top:8px">Log activity</button>
-    <div style="margin-top:8px">${(logs||[]).map(l=>`<div class="log"><b>${esc(new Date(l.happened_on).toLocaleDateString('en-GB'))}</b> · ${esc(l.channel||'')}${l.products?` · ${esc(l.products.name)}`:''}${l.contacts?` · ${esc(l.contacts.name)}`:''}<div>${esc(l.notes||'')}</div></div>`).join('')||'<p class="muted">Nothing logged yet.</p>'}</div>
+    <div style="margin-top:8px">${(logs||[]).map(l=>`<div class="log"><b>${esc(new Date(l.happened_on).toLocaleDateString('en-GB'))}</b> · ${l.by_email?who(l.by_email)+' · ':''}${esc(({Reply:'Reply received',Claimed:'Plans to contact'})[l.channel]||l.channel||'')}${l.products?` · ${esc(l.products.name)}`:''}${l.contacts?` · ${esc(l.contacts.name)}`:''}<div>${esc(l.notes||'')}</div></div>`).join('')||'<p class="muted">Nothing logged yet.</p>'}</div>
   </div>`;
-  $('drawer').classList.remove('hide');
+  $('drawer').classList.remove('hide');teamContact([],(cs||[]).map(c=>c.id),$('drawerIn'));
   $('eSave').onclick=async()=>{const u={status:$('eStatus').value,priority:$('ePri').value||null,firm_type:$('eType').value||null,ticket_min_m:$('eTmin').value||null,ticket_max_m:$('eTmax').value||null,asset_classes:strArr($('eAssets').value),instruments:strArr($('eInstr').value),geographies:strArr($('eGeo').value),tags:strArr($('eTags').value),why_fit:$('eWhy').value||null,deal_history:$('eDeals').value||null,notes:$('eNotes').value||null};
     const {error}=await sb.from('firms').update(u).eq('id',id);if(error)return fail(error);toast('Saved');loadFirms();};
   $('eList').onclick=()=>addToList('firms',[id]);
@@ -494,10 +512,10 @@ async function openFirm(id){
     toast(data.added?`${data.added} people added`:'No new people found');openFirm(id);loadStats()};
   $('cAdd').onclick=()=>$('cNew').classList.toggle('hide');
   $('nSave').onclick=async()=>{if(!$('nName').value.trim())return toast('Add a name');const {error}=await sb.from('contacts').insert({firm_id:id,name:$('nName').value.trim(),title:$('nTitle').value||null,email:$('nEmail').value||null,linkedin:$('nLi').value||null,source:me.email});if(error)return fail(error);toast('Person added');openFirm(id)};
-  $('oAdd').onclick=async()=>{const {error}=await sb.from('outreach').insert({firm_id:id,product_id:$('oProd').value||null,channel:$('oChan').value,notes:$('oNote').value||null});if(error)return fail(error);
-    if(f.status==='Not contacted')await sb.from('firms').update({status:'Emailed'}).eq('id',id);toast('Logged');openFirm(id)};
+  $('oAdd').onclick=async()=>{const {error}=await sb.from('outreach').insert({firm_id:id,contact_id:$('oWho').value||null,product_id:$('oProd').value||null,channel:$('oChan').value,notes:$('oNote').value||null});if(error)return fail(error);
+    if(f.status==='Not contacted')await sb.from('firms').update({status:'Emailed'}).eq('id',id);if($('oWho').value)await sb.from('contacts').update({status:'Emailed'}).eq('id',$('oWho').value).eq('status','Not contacted');toast('Logged');openFirm(id)};
 }
-$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const pl=e.target.closest('[data-plist]');if(pl)addToList('people',[+pl.dataset.plist]);const c=e.target.closest('[data-copy]');if(c)navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('Email copied'),()=>toast(c.dataset.copy))});
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const pl=e.target.closest('[data-plist]');if(pl)addToList('people',[+pl.dataset.plist]);const c=e.target.closest('[data-copy]');if(c)copyEmail(c);const cl=e.target.closest('[data-claim]');if(cl)claim(+cl.dataset.claim,+cl.dataset.f)});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').classList.contains('hide'))closeModal();else $('drawer').classList.add('hide')});
 $('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Add firm</h2><button class="btn ghost" data-close aria-label="Close">✕</button></div><div class="kv"><div><label for="aName">Name</label><input id="aName"></div><div><label for="aDom">Website</label><input id="aDom" placeholder="example.com"></div><div><label for="aType">Type</label><input id="aType" placeholder="Family office"></div><div><label for="aCountry">Country</label><input id="aCountry"></div></div><div><label for="aDeals">What they've backed</label><textarea id="aDeals"></textarea></div><button class="btn pri" id="aSave" style="margin-top:12px">Add</button>`;$('drawer').classList.remove('hide');
   $('aSave').onclick=async()=>{const n=$('aName').value.trim();if(!n)return toast('Add a name');const {data,error}=await sb.from('firms').insert({name:n,domain:$('aDom').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,'')||null,firm_type:$('aType').value||null,country:$('aCountry').value||null,deal_history:$('aDeals').value||null,segment:['Added by team'],source:me.email}).select('id').single();if(error)return fail(error);toast('Added');loadStats();openFirm(data.id)}};
@@ -518,6 +536,16 @@ $('warmFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('warmR
     const day=s=>{const d=new Date(s+' UTC');return isNaN(d)?null:d.toISOString().slice(0,10)};
     for(let p=0;p<keep.length;p+=500){const {error}=await sb.rpc('save_connections',{payload:keep.slice(p,p+500).map(w=>({firm_id:w.firm_id,contact_id:w.contact_id,name:w.name,title:w.title,linkedin:w.linkedin,connected_on:day(w.on)}))});if(error){$('warmSave').disabled=false;return fail(error)}}
     toast(`${num(keep.length)} connections saved`);$('warmRes').innerHTML='';$('warmFile').value='';loadStats();$('warmOpen').click()}};
+
+/* ---------- gmail ---------- */
+const gm=async a=>{const {data,error}=await sb.functions.invoke('gmail',{body:{action:a}});return error?{error:'Gmail is not available right now.'}:data};
+async function loadGmail(){const d=await gm('status'),on=!!d.connected;$('gmGo').disabled=!d.ready;$('gmGo').classList.toggle('hide',on&&!d.error);$('gmGo').textContent=on?'Connect again':'Connect Gmail';$('gmSync').classList.toggle('hide',!on);$('gmOff').classList.toggle('hide',!on);
+  $('gmMsg').textContent=on?(d.error||(d.last_sync?'Connected. Last checked '+new Date(d.last_sync).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Connected. Not checked yet.')):d.ready?'':d.error||'Waiting for the one-time Google setup.'}
+$('gmGo').onclick=async()=>{$('gmGo').disabled=true;const d=await gm('start');if(d.url)location.href=d.url;else{$('gmGo').disabled=false;$('gmMsg').textContent=d.error}};
+$('gmSync').onclick=async()=>{$('gmSync').disabled=true;$('gmMsg').textContent='Reading who you have emailed. The first time can take a minute or two…';const d=await gm('sync');$('gmSync').disabled=false;await loadGmail();if(d.error)$('gmMsg').textContent=d.error;else toast(`${num(d.sent)} emails and ${num(d.replies)} replies added`)};
+$('gmOff').onclick=()=>ask('Disconnect Gmail','<p>New emails will stop being added. The contact history already saved stays for the team.</p>','Disconnect',async()=>{await gm('disconnect');loadGmail()});
+function gmailReturn(){const r=new URLSearchParams(location.search).get('gmail');if(!r)return;history.replaceState(null,'',location.pathname+location.hash);
+  toast(({connected:'Gmail connected',cancelled:'Gmail was not connected',expired:'That link expired. Please try again.',wrongaccount:'Please choose the same Google account you use here',noscope:'Please tick the Gmail permission and try again'})[r]||'Gmail could not be connected');if(r==='connected')$('gmSync').click()}
 
 /* ---------- who funded them ---------- */
 $('bkForm').onsubmit=async e=>{e.preventDefault();const n=$('bkName').value.trim(),q=n.replace(/[%_\\]/g,' ');const {data,error}=await sb.from('deals').select('*,firms(id,name,firm_type,country)').ilike('counterparty',`%${q}%`).order('year',{ascending:false,nullsFirst:false}).limit(50);if(error)return fail(error);
