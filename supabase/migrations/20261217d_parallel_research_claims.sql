@@ -1,9 +1,9 @@
 -- Let several research helpers run at once without getting the same firms.
--- next_firms_to_research now claims the firms it hands out for 3 hours.
+-- claim_firms_to_research works like next_firms_to_research but claims the firms
+-- it hands out for 3 hours, so parallel helpers never get the same batch.
 alter table public.firms add column if not exists research_claimed_at timestamptz;
 
-drop function if exists public.next_firms_to_research(integer, text);
-create or replace function public.next_firms_to_research(p_limit integer default 20, p_country text default null)
+create or replace function public.claim_firms_to_research(p_limit integer default 20, p_country text default null)
 returns table(id bigint, name text, domain text, country text, city text, firm_type text, employees integer, linkedin text)
 language plpgsql security definer set search_path to '' as $$
 declare c text := p_country;
@@ -28,4 +28,4 @@ begin
   update public.firms f set research_claimed_at = now() from pick where f.id = pick.id
   returning f.id, f.name, f.domain, f.country, f.city, f.firm_type, f.employees, f.linkedin;
 end $$;
-revoke all on function public.next_firms_to_research(integer, text) from public, anon, authenticated;
+revoke all on function public.claim_firms_to_research(integer, text) from public, anon, authenticated;
