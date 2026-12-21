@@ -271,6 +271,7 @@ td .sub{font-size:13px;color:var(--mute)}
 </style>
 <section id="v-pipeline" class="view hide">
   <div class="top"><div><h1>Pipeline</h1><p>Every investor we're talking to, by stage. Open one to move it on.</p></div></div>
+  <div class="panel" style="max-width:820px;margin-bottom:14px"><h2 style="font-size:18px;margin-bottom:8px">Your outreach steps due</h2><div id="dueList"><p class="muted" style="margin:0">Loading…</p></div></div>
   <div class="board" id="board"></div>
 </section>
 
@@ -363,7 +364,7 @@ function route(){const h=location.hash.slice(1)==='contacts'?'people':location.h
     $('firmsH').textContent=intro?'Introducers':'Firms';$('regTabs').classList.toggle('hide',!intro);regTabs();$('firmsP').textContent=intro?'Wealth managers, IFAs, placement agents and introducers who can bring their clients to our deals. They are kept out of deal matching.':'Search family offices, private equity, lenders and real estate investors worldwide.'}
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===(intro?'introducers':v)));
-  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:loadBoard,deals:loadDeals})[v]?.();}
+  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:()=>{loadBoard();loadDue()},deals:loadDeals})[v]?.();}
 addEventListener('hashchange',route);
 
 async function boot(){
@@ -470,7 +471,7 @@ function saveSearch(k){if(!Object.keys(FIND[k].state).length)return toast('Add a
 const TC={};
 const who=e=>e===me?.email?'You':esc((e||'').split('@')[0].split(/[._]/).map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' '));
 const dayOf=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-const tcText=(t,firm)=>{const w=who(t.by),p=firm&&t.person?' '+esc(t.person):'',n=dayOf(t.on);return t.ch==='Claimed'?`${w} plan${w==='You'?'':'s'} to contact${p} (${n})`:`${w} ${({Email:'emailed',Call:'called',Meeting:'met',LinkedIn:'messaged',Intro:'was introduced to'})[t.ch]||'contacted'}${p} on ${n}`};
+const tcText=(t,firm)=>{const w=who(t.by),p=firm&&t.person?' '+esc(t.person):'',n=dayOf(t.on);return t.ch==='Claimed'?`${w} plan${w==='You'?'':'s'} to contact${p} (${n})`:`${w} ${({Email:'emailed',Call:'called',Meeting:'met',LinkedIn:'messaged',Intro:'was introduced to',WhatsApp:'messaged on WhatsApp',Letter:'wrote to'})[t.ch]||'contacted'}${p} on ${n}`};
 async function teamContact(firms,people,root=document){if(!firms.length&&!people.length)return;const {data,error}=await sb.rpc('team_contact',{p_firms:firms,p_people:people});if(error)return console.error(error);
   people.forEach(i=>delete TC[i]);Object.assign(TC,data.people);const put=(a,m,f)=>root.querySelectorAll(`[${a}]`).forEach(x=>{const t=m[x.getAttribute(a)];x.className=t?'tc'+(t.by===me.email?' me':''):'';x.innerHTML=t?tcText(t,f):''});
   if(firms.length)put('data-tcf',data.firms,1);if(people.length)put('data-tcp',data.people)}
@@ -504,15 +505,16 @@ async function openPerson(id){const {data:c,error}=await sb.from('contacts').sel
   ${row('LinkedIn',c.linkedin?`<a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener">Open profile</a>`:'<span class="muted">None</span>','')}
   ${row('Status',pill(c.status),'')}</div>
   <p class="muted" style="font-size:13px;margin:10px 0">An email costs 1 Lusha credit, a phone number 5.</p>
-  <div style="display:flex;gap:6px;flex-wrap:wrap">${f.id?`<button class="copy" data-claim="${c.id}" data-f="${f.id}">I'll contact</button>`:''}<button class="copy" data-plist="${c.id}">Add to list</button>${f.id?`<button class="copy" data-openfirm="${f.id}">Open firm</button>`:''}</div></div>`;
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${f.id?`<button class="btn pri" data-campaign="${f.id}" data-cid="${c.id}" style="min-height:0;padding:4px 10px;font-size:12.5px">Outreach campaign</button><button class="copy" data-claim="${c.id}" data-f="${f.id}">I'll contact</button>`:''}<button class="copy" data-plist="${c.id}">Add to list</button>${f.id?`<button class="copy" data-openfirm="${f.id}">Open firm</button>`:''}</div></div>`;
   $('drawer').classList.remove('hide');teamContact([],[c.id],$('drawerIn'))}
 async function openFirm(id){
-  const [{data:f,error},{data:cs},{data:logs},{data:prods},{data:dls},{data:ofs}]=await Promise.all([sb.from('firms').select('*').eq('id',id).single(),sb.from('contacts').select('*').eq('firm_id',id).order('email',{nullsFirst:false}),sb.from('outreach').select('*,contacts(name),products(name)').eq('firm_id',id).order('happened_on',{ascending:false}),sb.from('products').select('id,name'),sb.from('deals').select('*').eq('firm_id',id).order('year',{ascending:false,nullsFirst:false}),sb.from('offerings').select('*').eq('firm_id',id).order('checked_on',{ascending:false})]);
+  const [{data:f,error},{data:cs},{data:logs},{data:prods},{data:dls},{data:ofs},{data:camps}]=await Promise.all([sb.from('firms').select('*').eq('id',id).single(),sb.from('contacts').select('*').eq('firm_id',id).order('email',{nullsFirst:false}),sb.from('outreach').select('*,contacts(name),products(name)').eq('firm_id',id).order('happened_on',{ascending:false}),sb.from('products').select('id,name'),sb.from('deals').select('*').eq('firm_id',id).order('year',{ascending:false,nullsFirst:false}),sb.from('offerings').select('*').eq('firm_id',id).order('checked_on',{ascending:false}),sb.from('campaigns').select('*').eq('firm_id',id).eq('status','active').order('created_at',{ascending:false})]);
   if(error)return fail(error);
   const opt=(arr,v)=>arr.map(s=>`<option ${s===v?'selected':''}>${esc(s)}</option>`).join('');
   $('drawerIn').innerHTML=`
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h2>${esc(f.name)}</h2><p class="muted" style="margin:4px 0 0">${esc([f.firm_type,[f.city,f.country].filter(Boolean).join(', '),f.employees?num(f.employees)+' staff':''].filter(Boolean).join(' · '))}</p>
-  <p style="margin:6px 0 0">${f.domain?`<a href="https://${esc(f.domain)}" target="_blank" rel="noopener">${esc(f.domain)}</a>`:''}${f.linkedin?` · <a href="${esc(f.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</p></div><button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  <p style="margin:6px 0 0">${f.domain?`<a href="https://${esc(f.domain)}" target="_blank" rel="noopener">${esc(f.domain)}</a>`:''}${f.linkedin?` · <a href="${esc(f.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</p></div><div style="display:flex;gap:6px;align-items:start"><button class="btn pri" data-campaign="${f.id}">${(camps||[]).length?'New campaign':'Outreach campaign'}</button><button class="btn ghost" data-close aria-label="Close">✕</button></div></div>
+  ${(camps||[]).map(cp=>campaignHtml(cp,f,cs,dls,logs)).join('')}
   <div class="kv">
     <div><label for="eStatus">Status</label><select id="eStatus">${opt(STATUSES,f.status)}</select></div>
     <div><label for="ePri">Priority</label><select id="ePri">${opt(['','A','B','C','Watch'],f.priority||'')}</select></div>
@@ -538,12 +540,13 @@ async function openFirm(id){
     ${(cs||[]).map(c=>`<div class="person"><div><b>${esc(c.name)}</b><div class="muted" style="font-size:13.5px">${esc([c.title,c.city].filter(Boolean).join(' · '))}</div><span data-tcp="${c.id}"></span>${c.email?`<div style="font-size:14px">${esc(c.email)}${c.email_confidence?` <span class="muted">(${esc(c.email_confidence)})</span>`:''}</div>`:''}${c.phone?`<div style="font-size:14px"><a href="tel:${esc(c.phone.replace(/[^+\d]/g,''))}">${esc(c.phone)}</a>${c.phone_type?` <span class="muted">(${esc(c.phone_type)})</span>`:''}</div>`:''}</div><div style="display:flex;gap:6px;align-items:start;flex-wrap:wrap;justify-content:flex-end">${pill(c.status)}${c.email?`<button class="copy" data-copy="${esc(c.email)}" data-cid="${c.id}">Copy email</button>`:`<button class="copy" data-reveal="email" data-rid="${c.id}">Get email</button>`}${c.phone?`<button class="copy" data-copy="${esc(c.phone)}" data-cid="${c.id}" data-what="Phone number">Copy phone</button>`:`<button class="copy" data-reveal="phone" data-rid="${c.id}">Get phone</button>`}${c.linkedin?`<a class="copy" href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener">LinkedIn</a>`:''}<button class="copy" data-claim="${c.id}" data-f="${id}">I'll contact</button><button class="copy" data-plist="${c.id}">Add to list</button></div></div>`).join('')||'<p class="muted">No people yet.</p>'}
   </div>
   <div class="sec"><h3>Activity</h3>
-    <p class="muted" style="font-size:13px;margin:0 0 8px">The whole team sees this. Emails appear by themselves for anyone who has connected Gmail.</p><select id="oWho" aria-label="Person" style="margin-bottom:8px"><option value="">Person (optional)</option>${(cs||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="oProd" aria-label="Deal"><option value="">Deal (optional)</option>${(prods||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select id="oChan" aria-label="Channel"><option>Email</option><option>Call</option><option>Meeting</option><option>LinkedIn</option><option>Intro</option></select></div>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">The whole team sees this. Emails appear by themselves for anyone who has connected Gmail.</p><select id="oWho" aria-label="Person" style="margin-bottom:8px"><option value="">Person (optional)</option>${(cs||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="oProd" aria-label="Deal"><option value="">Deal (optional)</option>${(prods||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select id="oChan" aria-label="Channel"><option>Email</option><option>Call</option><option>Meeting</option><option>LinkedIn</option><option>Intro</option><option>WhatsApp</option><option>Letter</option></select></div>
     <input id="oNote" placeholder="What happened? e.g. Sent teaser, asked for data room" style="margin-top:8px">
     <button class="btn" id="oAdd" style="margin-top:8px">Log activity</button>
     <div style="margin-top:8px">${(logs||[]).map(l=>`<div class="log"><b>${esc(new Date(l.happened_on).toLocaleDateString('en-GB'))}</b> · ${l.by_email?who(l.by_email)+' · ':''}${esc(({Reply:'Reply received',Claimed:'Plans to contact'})[l.channel]||l.channel||'')}${l.products?` · ${esc(l.products.name)}`:''}${l.contacts?` · ${esc(l.contacts.name)}`:''}<div>${esc(l.notes||'')}</div></div>`).join('')||'<p class="muted">Nothing logged yet.</p>'}</div>
   </div>`;
   $('drawer').classList.remove('hide');teamContact([],(cs||[]).map(c=>c.id),$('drawerIn'));
+  $('drawerIn').onclick=e=>campaignClick(e,f,cs,dls,camps||[],logs);
   if($('ofAdd'))$('ofAdd').onclick=async()=>{const u=$('ofUrl').value.trim();if(!/^https?:\/\//.test(u))return toast('Add the source link');const {error}=await sb.from('offerings').insert({firm_id:id,product:$('ofProd').value,detail:$('ofDetail').value.trim()||null,source_url:u});if(error)return fail(error);toast('Saved');openFirm(id)};
   $('eSave').onclick=async()=>{const u={status:$('eStatus').value,priority:$('ePri').value||null,regulated:$('eReg').value||null,firm_type:$('eType').value||null,ticket_min_m:$('eTmin').value||null,ticket_max_m:$('eTmax').value||null,asset_classes:strArr($('eAssets').value),instruments:strArr($('eInstr').value),geographies:strArr($('eGeo').value),tags:strArr($('eTags').value),why_fit:$('eWhy').value||null,deal_history:$('eDeals').value||null,notes:$('eNotes').value||null};
     const {error}=await sb.from('firms').update(u).eq('id',id);if(error)return fail(error);toast('Saved');loadFirms();};
@@ -556,10 +559,149 @@ async function openFirm(id){
   $('oAdd').onclick=async()=>{const {error}=await sb.from('outreach').insert({firm_id:id,contact_id:$('oWho').value||null,product_id:$('oProd').value||null,channel:$('oChan').value,notes:$('oNote').value||null});if(error)return fail(error);
     if(f.status==='Not contacted')await sb.from('firms').update({status:'Emailed'}).eq('id',id);if($('oWho').value)await sb.from('contacts').update({status:'Emailed'}).eq('id',$('oWho').value).eq('status','Not contacted');toast('Logged');openFirm(id)};
 }
-$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const pl=e.target.closest('[data-plist]');if(pl)addToList('people',[+pl.dataset.plist]);const c=e.target.closest('[data-copy]');if(c)copyEmail(c);const cl=e.target.closest('[data-claim]');if(cl)claim(+cl.dataset.claim,+cl.dataset.f);const rv=e.target.closest('[data-reveal]');if(rv)reveal(rv);const of=e.target.closest('[data-openfirm]');if(of)openFirm(+of.dataset.openfirm)});
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer'||e.target.closest('[data-close]'))$('drawer').classList.add('hide');const pl=e.target.closest('[data-plist]');if(pl)addToList('people',[+pl.dataset.plist]);const c=e.target.closest('[data-copy]');if(c)copyEmail(c);const cl=e.target.closest('[data-claim]');if(cl)claim(+cl.dataset.claim,+cl.dataset.f);const rv=e.target.closest('[data-reveal]');if(rv)reveal(rv);const of=e.target.closest('[data-openfirm]');if(of)openFirm(+of.dataset.openfirm);const cg=e.target.closest('[data-campaign]');if(cg)openCampaign(+cg.dataset.campaign,cg.dataset.cid)});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').classList.contains('hide'))closeModal();else $('drawer').classList.add('hide')});
 $('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Add firm</h2><button class="btn ghost" data-close aria-label="Close">✕</button></div><div class="kv"><div><label for="aName">Name</label><input id="aName"></div><div><label for="aDom">Website</label><input id="aDom" placeholder="example.com"></div><div><label for="aType">Type</label><input id="aType" list="typeList" placeholder="Family office" value="${location.hash==='#introducers'?(String(FIND.firms.state.regs||'')==='Unregulated'?'Property investment introducer':'Wealth manager'):''}"></div><div><label for="aCountry">Country</label><input id="aCountry"></div></div><div><label for="aDeals">What they've backed</label><textarea id="aDeals"></textarea></div><button class="btn pri" id="aSave" style="margin-top:12px">Add</button>`;$('drawer').classList.remove('hide');
   $('aSave').onclick=async()=>{const n=$('aName').value.trim();if(!n)return toast('Add a name');const {data,error}=await sb.from('firms').insert({name:n,domain:$('aDom').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,'')||null,firm_type:$('aType').value||null,country:$('aCountry').value||null,deal_history:$('aDeals').value||null,segment:['Added by team'],source:me.email}).select('id').single();if(error)return fail(error);toast('Added');loadStats();openFirm(data.id)}};
+
+/* ---------- outreach campaigns ---------- */
+// One button on a firm or person: checks nobody at Links has been in touch, shows every route in
+// (warm intro, LinkedIn, email, phone, WhatsApp, events, website, letter), writes the messages
+// following Carl's outreach rules, and turns the ticked routes into dated steps the team can see.
+const PITCHES={
+  hpp:{name:'UK home purchase plan: £20m equity partner',subject:'UK residential property – £20m equity partner',
+    long:'We\'re working with an FCA-authorised UK Home Purchase Plan provider, one of a handful in the market. Buyers move in with no deposit, rent for two years and build their deposit through a rental rebate, with the purchase price fixed from day one. The homes are completed new-builds bought around 16.5% below market value, and 265 have been funded so far.\n\nThey\'re looking for a single partner for the £20m equity slice of a £260m programme, and there\'s room to go further with senior funding or forward flow on future programmes.',
+    short:'an FCA-authorised UK Home Purchase Plan provider looking for a £20m equity partner'},
+  verto:{name:'Zero-carbon housebuilder, South West',subject:'Zero-carbon housebuilder in the South West – funding partner',
+    long:'We\'re working with a zero-carbon housebuilder in the South West of England that is looking for funding partners for its next schemes.',
+    short:'a zero-carbon South West housebuilder looking for development funding'},
+  custom:{name:'Something else (write your own)',subject:'',long:'',short:''}};
+const DISCLAIMER='This is for professional and institutional investors only. Capital is at risk and nothing here is advice.';
+const myName=()=>{const p=(me?.email||'').split('@')[0].split(/[._]/)[0]||'';return p?p[0].toUpperCase()+p.slice(1):''};
+const first=n=>(n||'').trim().split(/\s+/)[0]||'there';
+const enc=encodeURIComponent;
+const gmailUrl=(to,su,body)=>`https://mail.google.com/mail/?authuser=${enc(me?.email||'')}&view=cm&fs=1&to=${enc(to||'')}&su=${enc(su||'')}&body=${enc(body||'')}`;
+const addDays=(n,from=new Date())=>{const d=new Date(from);d.setDate(d.getDate()+(+n||0));return d.toISOString().slice(0,10)};
+const today=()=>new Date().toISOString().slice(0,10);
+const mobile=p=>/mobile|cell/i.test(p||'');
+function opener(f,deals){const d=(deals||[]).find(x=>x.counterparty);if(d)return `I noticed ${f.name} backed ${d.counterparty}${d.year?' in '+d.year:''}, so I thought this might be of interest.`;
+  const a=(f.asset_classes||[])[0];return `I've been looking at investors active in ${a?a.toLowerCase():'UK residential property'}, and ${f.name} stood out.`}
+// Every message a campaign can need, written fresh from the firm, person and pitch.
+function texts(f,c,deals,p){const hi=`Hi ${first(c?.name)},`,me1=myName(),op=opener(f,deals),d=(deals||[]).find(x=>x.counterparty);
+  const close='I\'d love to tell you more about it. Would you have time for a quick call in the next week or two?';
+  return {
+   email:{subject:p.subject,body:`${hi}\n\n${op}\n\n${p.long}\n\n${close}\n\nBest wishes,\n${me1}\nLinks Global Partners\n\n${DISCLAIMER}`},
+   follow:{subject:'Re: '+p.subject,body:`${hi}\n\nJust following up on my note from last week about ${p.short}. I think it could sit well alongside what ${f.name} already backs.\n\nWould a short call be useful? Happy to work around you.\n\nBest wishes,\n${me1}`},
+   li_note:(`Hi ${first(c?.name)}, ${d?`I saw ${f.name}'s backing of ${d.counterparty}. `:''}I work on UK residential and property credit deals at Links Global Partners and have one I think you'd find interesting. Would be good to connect.`).slice(0,300),
+   li_msg:`Thanks for connecting, ${first(c?.name)}. ${op}\n\nWe're working with ${p.short}. ${close}`,
+   wa:`Hi ${first(c?.name)}, it's ${me1} from Links Global Partners. ${op} We're working with ${p.short}. Would you have 15 minutes for a call in the next week or two?`,
+   call:`Opening: "Hi ${first(c?.name)}, it's ${me1} from Links Global Partners. ${op}"\nThe deal in one line: ${p.short}.\nAsk: is this the kind of thing ${f.name} looks at, and who should I speak to?\nClose: book a 20-minute call and send a short summary afterwards.\nDon't name the company, and keep it to professional investors.`,
+   intro:`Could you introduce me to ${c?.name||'the right person'} at ${f.name}? We're working with ${p.short} and I think it fits what they back. Happy to send a short blurb you can forward.`,
+   web:`${op}\n\nWe're working with ${p.short}. Could you point me to the right person to speak to?\n\n${me1}, Links Global Partners\n${DISCLAIMER}`,
+   letter:`${hi}\n\n${op}\n\n${p.long}\n\n${close}\n\nWith best wishes,\n${me1}\nLinks Global Partners\n\n${DISCLAIMER}`}}
+// The routes in. Each says whether it's ready and what it needs.
+function routes(f,c,paths){const known=(paths?.known||[]),co=(paths?.coinvestors||[]).filter(x=>x.known_by||x.talked||['In progress','Meeting booked','Data room','Existing relationship'].includes(x.status));
+  const warm=known.length||co.length;
+  return [
+   {k:'intro',ch:'Intro',day:0,on:!!warm,label:'Ask for a warm introduction',ready:!!warm,
+    why:warm?[...known.map(k=>`${who(k.by)} ${k.source==='gmail'?'has emailed':'is connected to'} ${esc(k.person)}`),...co.map(x=>`${esc(x.name)} also backed ${esc(x.deal)}${x.talked?' and we\'ve spoken to them':x.known_by?' and the team knows people there':''}`)].join('<br>'):'No one on the team is connected to this firm yet, and no co-investor we talk to has backed the same companies. Connecting Gmail and uploading LinkedIn connections (Warm connections page) fills this in.'},
+   {k:'social',ch:'LinkedIn',day:0,on:true,label:'Warm up on LinkedIn: follow the firm and like or comment on a recent post',ready:true,why:f.linkedin?'Firm page on file.':'No firm page on file, so this opens a LinkedIn search.'},
+   {k:'li_connect',ch:'LinkedIn',day:0,on:true,label:'LinkedIn connection request with a short note',ready:true,why:c?.linkedin?'Profile on file.':'No profile on file, so this opens a LinkedIn search for them.'},
+   {k:'email',ch:'Email',day:2,on:true,label:'Personal email from your Links Gmail',ready:!!c?.email,why:c?.email?esc(c.email):'No email yet. Get it from Lusha (1 credit).',need:c&&!c.email?'email':''},
+   {k:'li_msg',ch:'LinkedIn',day:5,on:true,label:'LinkedIn message once they accept',ready:true,why:'Only if they\'ve accepted. Otherwise skip it.'},
+   {k:'follow',ch:'Email',day:9,on:true,label:'Follow-up email',ready:!!c?.email,why:'Short reply on the same thread.'},
+   {k:'call',ch:'Call',day:12,on:!!c?.phone,label:'Phone call',ready:!!c?.phone,why:c?.phone?esc(c.phone):'No number yet. Get it from Lusha (5 credits).',need:c&&!c.phone?'phone':''},
+   {k:'wa',ch:'WhatsApp',day:14,on:false,label:'WhatsApp from the Links number',ready:!!c?.phone&&mobile(c.phone_type),why:c?.phone?(mobile(c.phone_type)?'Mobile on file.':'The number on file isn\'t marked as a mobile.'):'Needs a mobile number from Lusha (5 credits).'},
+   {k:'web',ch:'Email',day:3,on:!c?.email&&!c?.linkedin,label:'Website enquiry or general inbox',ready:!!f.domain,why:f.domain?esc(f.domain):'No website on file.'},
+   {k:'event',ch:'Meeting',day:21,on:false,label:'Meet them at an event or conference',ready:true,why:'Opens a search for events their team speaks at or attends.'},
+   {k:'letter',ch:'Letter',day:7,on:false,label:'Short letter by post',ready:true,why:'Works well with family offices that ignore email. Opens a map search for their office.'}]}
+function stepAction(k,f,c,t){const li=c?.linkedin?safeUrl(c.linkedin):`https://www.linkedin.com/search/results/people/?keywords=${enc((c?.name||'')+' '+f.name)}`;
+  return ({
+   intro:{copy:t.intro},
+   social:{url:f.linkedin?safeUrl(f.linkedin):`https://www.linkedin.com/search/results/companies/?keywords=${enc(f.name)}`,go:'Open LinkedIn'},
+   li_connect:{url:li,go:'Open profile',copy:t.li_note},
+   li_msg:{url:li,go:'Open profile',copy:t.li_msg},
+   email:c?.email?{url:gmailUrl(c.email,t.email.subject,t.email.body),go:'Write in Gmail',copy:t.email.body}:{copy:t.email.body},
+   follow:c?.email?{url:gmailUrl(c.email,t.follow.subject,t.follow.body),go:'Write in Gmail',copy:t.follow.body}:{copy:t.follow.body},
+   call:c?.phone?{url:'tel:'+c.phone.replace(/[^+\d]/g,''),go:'Call',copy:t.call}:{copy:t.call},
+   wa:c?.phone?{url:`https://wa.me/${c.phone.replace(/[^\d]/g,'')}?text=${enc(t.wa)}`,go:'Open WhatsApp',copy:t.wa}:{copy:t.wa},
+   web:{url:f.domain?'https://'+f.domain:'',go:'Open website',copy:t.web},
+   event:{url:`https://www.google.com/search?q=${enc('"'+f.name+'" conference speaker '+new Date().getFullYear())}`,go:'Search events'},
+   letter:{url:`https://www.google.com/maps/search/${enc(f.name+' '+[f.city,f.country].filter(Boolean).join(' '))}`,go:'Find address',copy:t.letter}})[k]||{}}
+const pitchOf=cp=>{try{return JSON.parse(cp.pitch)}catch(_){return PITCHES.hpp}};
+
+// The planner: opens in the drawer.
+async function openCampaign(fid,cid){
+  const [{data:f,error},{data:cs},{data:dls},{data:paths},{data:act}]=await Promise.all([sb.from('firms').select('*').eq('id',fid).single(),sb.from('contacts').select('*').eq('firm_id',fid).order('email',{nullsFirst:false}),sb.from('deals').select('counterparty,year').eq('firm_id',fid).order('year',{ascending:false,nullsFirst:false}),sb.rpc('outreach_paths',{p_firm:fid}),sb.from('campaigns').select('id,created_by,created_at').eq('firm_id',fid).eq('status','active')]);
+  if(error)return fail(error);
+  $('drawerIn').onclick=null;const c=(cs||[]).find(x=>x.id===+cid)||(cs||[])[0]||null,hist=(paths?.history||[]).filter(h=>h.ch!=='Claimed'||h.by!==me.email);
+  const pk=localStorage.getItem('pitchKey')||'hpp',saved=JSON.parse(localStorage.getItem('pitchCustom')||'null');
+  const p=pk==='custom'&&saved?saved:PITCHES[pk]||PITCHES.hpp,rs=routes(f,c,paths);
+  const chan=(lab,val,need)=>`<div style="flex:1;min-width:150px;background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:8px 10px"><div class="muted" style="font-size:12px">${lab}</div><div style="font-size:14px">${val||'<span class="muted">Not on file</span>'}</div>${need||''}</div>`;
+  $('drawerIn').innerHTML=`<div id="cpBox">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><p class="muted" style="margin:0;font-size:13px"><button class="lnk" data-openfirm="${f.id}">← ${esc(f.name)}</button></p><h2>Outreach campaign</h2><p class="muted" style="margin:4px 0 0">Pick the routes in, check the wording, and the steps go on the firm with dates for the whole team to see.</p></div><button class="btn ghost" data-close aria-label="Close">✕</button></div>
+  ${hist.length?`<div class="existing" style="margin-top:14px"><b>Links has already been in touch.</b> ${hist.slice(0,4).map(h=>`${who(h.by)}: ${esc(({Claimed:'plans to contact',Reply:'reply received'})[h.ch]||h.ch)}${h.person?' · '+esc(h.person):''} · ${dayOf(h.on)}`).join('<br>')}<br>Check with them before starting.</div>`:`<div class="msg" style="margin-top:14px">Nobody at Links has contacted ${esc(f.name)} yet.</div>`}
+  ${(act||[]).length?`<div class="existing">There's already a live campaign here, started by ${who(act[0].created_by)} on ${dayOf(act[0].created_at)}.</div>`:''}
+  <div class="sec"><h3>Who</h3>${(cs||[]).length?`<select id="cpWho" aria-label="Person">${cs.map(x=>`<option value="${x.id}" ${x.id===c?.id?'selected':''}>${esc(x.name)}${x.title?' · '+esc(x.title):''}</option>`).join('')}</select>`:`<p class="muted" style="margin:0 0 8px">No people at this firm yet.</p><button class="btn" id="cpFind">Find decision-makers (Lusha, about 1 credit)</button>`}
+    ${c?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${chan('Email',c.email?esc(c.email):'',c.email?'':`<button class="copy" data-cpreveal="email" data-rid="${c.id}" style="margin-top:4px">Get email (1 credit)</button>`)}${chan('Phone',c.phone?esc(c.phone)+(c.phone_type?` <span class="muted">(${esc(c.phone_type)})</span>`:''):'',c.phone?'':`<button class="copy" data-cpreveal="phone" data-rid="${c.id}" style="margin-top:4px">Get phone (5 credits)</button>`)}${chan('LinkedIn',c.linkedin?`<a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener">Profile</a>`:'')}</div>`:''}</div>
+  <div class="sec"><h3>The deal</h3><select id="cpPitch" aria-label="Deal">${Object.entries(PITCHES).map(([k,v])=>`<option value="${k}" ${k===pk?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
+    <label for="cpSub" style="margin-top:10px">Email subject</label><input id="cpSub" value="${esc(p.subject)}">
+    <label for="cpLong" style="margin-top:10px">How the email describes it (never name the company)</label><textarea id="cpLong" style="min-height:130px">${esc(p.long)}</textarea>
+    <label for="cpShort" style="margin-top:10px">One-line version for LinkedIn, WhatsApp and calls</label><input id="cpShort" value="${esc(p.short)}"></div>
+  <div class="sec"><h3>Routes in</h3><p class="muted" style="font-size:13px;margin:0 0 8px">Tick the ones to use and set the day for each. Day 0 is today.</p>
+    ${rs.map(r=>`<div class="person" style="align-items:start"><label style="display:flex;gap:10px;align-items:start;margin:0;font-size:14.5px;color:var(--ink);font-weight:500;flex:1"><input type="checkbox" data-route="${r.k}" ${r.on?'checked':''} style="width:auto;margin-top:4px"><span>${esc(r.label)}${r.ready?'':' <span class="pill">needs details</span>'}<span class="muted" style="display:block;font-size:13px;font-weight:400">${r.why}</span>${r.need?`<button class="copy" data-cpreveal="${r.need}" data-rid="${c.id}" style="margin-top:4px">${r.need==='email'?'Get email (1 credit)':'Get phone (5 credits)'}</button>`:''}</span></label><div style="width:84px"><label for="d_${r.k}" style="font-size:12px">Day</label><input id="d_${r.k}" type="number" min="0" max="90" value="${r.day}" data-day="${r.k}"></div></div>`).join('')}</div>
+  <div class="sec"><h3>Preview</h3><div id="cpPrev"></div></div>
+  <div style="display:flex;gap:8px;margin-top:14px;position:sticky;bottom:-24px;background:#fff;padding:12px 0"><button class="btn pri" id="cpStart" style="white-space:nowrap" ${c?'':'disabled'}>Start campaign</button><button class="btn" data-openfirm="${f.id}">Cancel</button><span class="muted" style="font-size:13px;align-self:center">${c?'Reserves '+esc(first(c.name))+' for you for 14 days so the team doesn\'t double up.':'Add a person first.'}</span></div></div>`;
+  $('drawer').classList.remove('hide');
+  const cur=()=>({key:$('cpPitch').value,subject:$('cpSub').value.trim(),long:$('cpLong').value.trim(),short:$('cpShort').value.trim()});
+  const prev=()=>{const t=texts(f,c,dls,cur());$('cpPrev').innerHTML=[['Email',`<b>${esc(t.email.subject)}</b>\n\n${esc(t.email.body)}`],['LinkedIn note',esc(t.li_note)],['WhatsApp',esc(t.wa)]].map(([h,b])=>`<details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:600">${h}</summary><div style="white-space:pre-wrap;font-size:13.5px;background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:10px;margin-top:6px">${b}</div></details>`).join('')};
+  prev();['cpSub','cpLong','cpShort'].forEach(x=>$(x).oninput=prev);
+  $('cpPitch').onchange=()=>{const k=$('cpPitch').value,s=k==='custom'?JSON.parse(localStorage.getItem('pitchCustom')||'null')||PITCHES.custom:PITCHES[k];$('cpSub').value=s.subject;$('cpLong').value=s.long;$('cpShort').value=s.short;prev()};
+  if($('cpWho'))$('cpWho').onchange=()=>openCampaign(fid,$('cpWho').value);
+  if($('cpFind'))$('cpFind').onclick=async()=>{const b=$('cpFind');b.disabled=true;b.textContent='Looking…';const {data,error}=await sb.functions.invoke('find-people',{body:{firm_id:fid}});if(error||data?.error){b.disabled=false;b.textContent='Find decision-makers';return toast(data?.error||'Find people is not available right now.')}toast(data.added?`${data.added} people added`:'No new people found');openCampaign(fid)};
+  $('cpBox').querySelectorAll('[data-cpreveal]').forEach(b=>b.onclick=async()=>{const what=b.dataset.cpreveal,go=async()=>{b.disabled=true;b.textContent='Looking…';const {data,error}=await sb.functions.invoke('reveal-contact',{body:{contact_id:+b.dataset.rid,what}});
+    if(error||data?.error){b.disabled=false;b.textContent='Try again';return toast(data?.error||'Lusha lookup is not available right now.')}
+    if(data.waiting){b.textContent='Requested';return toast('Saved as a request. It will be filled in shortly.')}toast(what==='email'?'Email found':'Phone number found');openCampaign(fid,c.id)};
+    if(what==='phone')return ask('Get phone number','<p>Looks up this person\'s phone number in Lusha. A phone number costs <b>5 credits</b>.</p>','Get phone',go);go()});
+  $('cpStart').onclick=async()=>{const p2=cur();if(!p2.long||!p2.short)return toast('Describe the deal first');
+    if(/\bNDA\b|non-disclosure/i.test(p2.long+p2.short))return toast('Leave out any mention of an NDA');
+    if(p2.key==='custom')localStorage.setItem('pitchCustom',JSON.stringify(p2));localStorage.setItem('pitchKey',p2.key);
+    const steps=rs.filter(r=>$('cpBox').querySelector(`[data-route="${r.k}"]`).checked).map(r=>({k:r.k,label:r.label,ch:r.ch,due:addDays($('d_'+r.k).value),done:null,skip:false})).sort((a,b)=>a.due.localeCompare(b.due));
+    if(!steps.length)return toast('Tick at least one route');
+    const go=async()=>{const {error}=await sb.from('campaigns').insert({firm_id:fid,contact_id:c.id,pitch:JSON.stringify(p2),steps});if(error){fail(error);return false}
+      await sb.rpc('claim_person',{p_contact:c.id,p_force:true});toast('Campaign started');openFirm(fid)};
+    if(hist.some(h=>h.by!==me.email)||(act||[]).length)return ask('Someone has been here already',`<p>${hist.length?`${who(hist[0].by)} was last in touch on ${dayOf(hist[0].on)}.`:'There\'s already a live campaign on this firm.'} Start yours anyway?</p>`,'Start anyway',go);go()}}
+
+// Campaign card on the firm: each step with its link, the words to paste, and Done / Skip.
+function campaignHtml(cp,f,cs,deals,logs){const c=(cs||[]).find(x=>x.id===cp.contact_id),t=texts(f,c,deals,pitchOf(cp)),td=today();
+  // Emails the Gmail sync has seen since the campaign started tick off the email steps in order.
+  let seen=(logs||[]).filter(l=>l.contact_id===cp.contact_id&&l.channel==='Email'&&l.source!=='app'&&l.created_at>=cp.created_at).length;
+  cp.steps.forEach(s=>{if(!s.done&&!s.skip&&(s.k==='email'||s.k==='follow')&&seen>0){s.done=td;s.auto=1;seen--}else if(s.auto)seen--});
+  const left=cp.steps.filter(s=>!s.done&&!s.skip).length;
+  return `<div class="sec" data-camp="${cp.id}"><h3>Outreach campaign${c?' · '+esc(c.name):''}<span class="muted" style="font-size:12.5px;font-weight:400">${who(cp.created_by)} · started ${dayOf(cp.created_at)} · ${left?left+' to go':'all done'}</span></h3>
+   ${cp.steps.map((s,i)=>{const a=stepAction(s.k,f,c,t),late=!s.done&&!s.skip&&s.due<td,due=!s.done&&!s.skip&&s.due<=td;
+     return `<div class="person" style="${s.done||s.skip?'opacity:.55':''}"><div><b style="font-size:14px">${s.done?'✓ ':s.skip?'– ':''}${esc(s.label)}</b><div class="muted" style="font-size:13px">${s.done?`Done ${dayOf(s.done)}${s.auto?' (seen in Gmail)':''}`:s.skip?'Skipped':`${due?(late?'<span style="color:var(--warn);font-weight:600">Overdue</span> · was due ':'<span style="color:var(--acc2);font-weight:600">Due today</span> · '):'Due '}${dayOf(s.due)}`}</div></div>
+     ${s.done||s.skip?'':`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:start">${a.url?`<a class="copy" href="${esc(a.url)}" target="_blank" rel="noopener" data-cgo="${i}">${esc(a.go)}</a>`:''}${a.copy?`<button class="copy" data-ccopy="${i}">Copy words</button>`:''}<button class="copy" data-cdone="${i}">Done</button><button class="copy" data-cskip="${i}">Skip</button></div>`}</div>`}).join('')}
+   <div style="display:flex;gap:6px;margin-top:8px"><button class="copy" data-cstop="1">${left?'Stop campaign':'Close campaign'}</button></div></div>`}
+async function campaignClick(e,f,cs,deals,camps,logs){const box=e.target.closest('[data-camp]');if(!box)return;const cp=camps.find(x=>x.id===+box.dataset.camp);if(!cp)return;
+  const c=(cs||[]).find(x=>x.id===cp.contact_id),t=texts(f,c,deals,pitchOf(cp)),el=e.target.closest('[data-ccopy],[data-cdone],[data-cskip],[data-cstop],[data-cgo]');if(!el)return;
+  const save=async(status)=>{const {error}=await sb.from('campaigns').update({steps:cp.steps,status:status||(cp.steps.every(s=>s.done||s.skip)?'done':'active'),updated_at:new Date().toISOString()}).eq('id',cp.id);if(error)return fail(error);openFirm(f.id)};
+  if(el.dataset.ccopy!=null){const a=stepAction(cp.steps[+el.dataset.ccopy].k,f,c,t);navigator.clipboard.writeText(a.copy).then(()=>toast('Copied. Paste it in.'),()=>toast('Could not copy'));return}
+  if(el.dataset.cgo!=null){const a=stepAction(cp.steps[+el.dataset.cgo].k,f,c,t);if(a.copy&&!/^https:\/\/mail\.google/.test(a.url))navigator.clipboard.writeText(a.copy).then(()=>toast('Words copied, ready to paste'),()=>{});return}
+  if(el.dataset.cstop){cp.steps.forEach(s=>{if(!s.done)s.skip=true});return save(cp.steps.some(s=>s.done)?'done':'stopped')}
+  const i=+(el.dataset.cdone??el.dataset.cskip),s=cp.steps[i];
+  if(el.dataset.cskip!=null){s.skip=true;return save()}
+  s.done=today();
+  const touch=!['intro','social','event'].includes(s.k);// these don't reach the person themselves
+  if(!s.auto&&touch)await sb.from('outreach').insert({firm_id:f.id,contact_id:cp.contact_id,channel:s.ch,notes:'Campaign: '+s.label});
+  if(f.status==='Not contacted'&&touch)await sb.from('firms').update({status:'Emailed'}).eq('id',f.id);
+  if(c&&c.status==='Not contacted'&&touch)await sb.from('contacts').update({status:'Emailed'}).eq('id',c.id);
+  save()}
+
+// Pipeline: the steps due today or overdue on your own campaigns.
+async function loadDue(){const {data,error}=await sb.from('campaigns').select('id,firm_id,steps,firms(name),contacts(name)').eq('status','active').eq('created_by',me.email).limit(500);if(error){console.error(error);return}
+  const td=today(),rows=(data||[]).flatMap(cp=>cp.steps.filter(s=>!s.done&&!s.skip&&s.due<=td).map(s=>({cp,s}))).sort((a,b)=>a.s.due.localeCompare(b.s.due));
+  $('dueList').innerHTML=rows.length?rows.map(({cp,s})=>`<div class="person" style="cursor:pointer" data-dfirm="${cp.firm_id}"><div><b style="font-size:14px">${esc(cp.firms?.name||'')}</b>${cp.contacts?` · ${esc(cp.contacts.name)}`:''}<div class="muted" style="font-size:13px">${esc(s.label)}</div></div><span class="pill" style="${s.due<td?'background:#fde8e8;color:#b42323':'background:#e3f6f0;color:#0c8569'}">${s.due<td?'Overdue':'Today'}</span></div>`).join(''):'<p class="muted" style="margin:0">Nothing due. Start a campaign from any firm with the Outreach campaign button.</p>'}
 
 /* ---------- CSV export ---------- */
 function download(name,rows){const csv=Papa.unparse(rows);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
@@ -603,6 +745,7 @@ $('bkReq').onclick=async e=>{const b=e.target.closest('[data-rq]');if(!b)return;
 async function loadBoard(){const {data,error}=await sb.from('firms').select('id,name,country,firm_type,status').in('status',BOARD).order('updated_at',{ascending:false}).limit(1000);if(error)return fail(error);
   $('board').innerHTML=BOARD.map(s=>{const it=data.filter(f=>f.status===s);return `<div class="col"><h3>${esc(s)}<span class="muted">${it.length}</span></h3>${it.map(f=>`<div class="card" data-id="${f.id}"><b>${esc(f.name)}</b><span>${esc([f.firm_type,f.country].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`}).join('')}
 $('board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openFirm(+c.dataset.id)});
+$('dueList').addEventListener('click',e=>{const r=e.target.closest('[data-dfirm]');if(r)openFirm(+r.dataset.dfirm)});
 
 /* ---------- deal reading (runs in the browser) ---------- */
 const TAX={assets:{'Real estate':['real estate','property','properties'],'Property development':['development finance','property development','developer','housebuilder','house builder','land bank','planning permission','construction','ground-up','new homes'],'Sustainable / ESG':['net zero','net-zero','sustainable','eco-','energy efficient','energy-efficient','passivhaus','esg','low carbon','low-carbon','carbon neutral'],'UK residential':['uk residential','uk housing','residential property','homes','housing','new-build','new build'],'Home purchase plans':['home purchase plan','hpp','rent to own','rent-to-own','rent to buy','rent-to-buy','shared ownership','first-time buyer','first time buyer'],'Build to rent':['build to rent','build-to-rent','btr','single family rental','single-family rental','private rented'],'Commercial real estate':['office','logistics','industrial property','retail park','commercial real estate','commercial property'],'Private credit':['private credit','direct lending','bridging','loan book','senior secured','lending platform','debt fund'],'Infrastructure':['infrastructure','toll road','utilities'],'Renewable energy':['solar','wind farm','renewable','battery storage','energy transition'],'Hospitality':['hotel','hospitality','serviced apartment'],'Healthcare':['healthcare','care home','medical'],'Student housing':['student accommodation','pbsa','student housing'],'Venture / fintech':['fintech','platform','series a','seed round','startup','start-up'],'Agriculture':['farmland','agriculture','vineyard'],'Islamic finance':['sharia','shariah','islamic','sukuk','ijara']},
