@@ -4,12 +4,15 @@ const ok=({data,error})=>{if(error)throw error;return data};
 const rpc=async(f,p)=>ok(await sb.rpc(f,p))||[];
 const gm=async body=>{const {data,error}=await sb.functions.invoke('gmail',{body});return error?{error:'Gmail is not available right now.'}:data};
 const RAISE='id,firm_id,stage,owner,note,stage_since,amount,close_on,checks,closing,lost_reason';
+// Campaigns made only of LinkedIn steps are worked through on the LinkedIn page, so Today shows them as one line.
+const queued=p=>p.steps.every(s=>/^li_/.test(s.k));
 const TASK='id,firm_id,contact_id,title,due,owner,firms(name),contacts(name)',flat=t=>({...t,firm:t.firms?.name,person:t.contacts?.name});
 const D={
  async today(mine){const me=b.me().email;let q=sb.from('tasks').select(TASK).is('done_at',null).order('due').limit(300),c=sb.from('campaigns').select('id,firm_id,contact_id,steps,created_by,firms(name),contacts(name)').eq('status','active').limit(500);if(mine){q=q.eq('owner',me);c=c.eq('created_by',me)}
   const [t,cs,missed,quiet,feed,warm]=await Promise.all([q.then(ok),c.then(ok),rpc('crm_missed'),rpc('crm_quiet',{p_days:7}),rpc('crm_feed',{p_limit:25}),rpc('crm_nurture',{p_days:30})]);
-  return {tasks:t.map(flat),steps:cs.flatMap(p=>p.steps.filter(s=>!s.done&&!s.skip).slice(0,1).map(s=>({title:s.label,due:s.due,ch:s.ch,firm_id:p.firm_id,contact_id:p.contact_id,owner:p.created_by,firm:p.firms?.name,person:p.contacts?.name}))),missed:mine?missed.filter(m=>m.owner===me):missed,quiet,feed,warm:mine?warm.filter(m=>m.owner===me):warm}},
- missed:()=>rpc('crm_missed'),team:d=>rpc('crm_team_report',{p_days:d}),people:()=>rpc('crm_team'),
+  return {tasks:t.map(flat),linkedin:cs.filter(queued).filter(p=>p.steps.some(s=>s.k==='li_connect'&&!s.done&&!s.skip&&s.due<=b.day())).length,steps:cs.filter(p=>!queued(p)).flatMap(p=>p.steps.filter(s=>!s.done&&!s.skip).slice(0,1).map(s=>({title:s.label,due:s.due,ch:s.ch,firm_id:p.firm_id,contact_id:p.contact_id,owner:p.created_by,firm:p.firms?.name,person:p.contacts?.name}))),missed:mine?missed.filter(m=>m.owner===me):missed,quiet,feed,warm:mine?warm.filter(m=>m.owner===me):warm}},
+ missed:()=>rpc('crm_missed'),team:async d=>{const [r,x]=await Promise.all([rpc('crm_team_report',{p_days:d}),rpc('crm_team_pace',{p_days:d})]);return r.map(m=>({...m,...x.find(y=>y.owner===m.owner)}))},
+ async setTarget(owner,n){n?ok(await sb.from('team_targets').upsert({owner,weekly_people:n,set_by:b.me().email,updated_at:new Date().toISOString()})):ok(await sb.from('team_targets').delete().eq('owner',owner))},people:()=>rpc('crm_team'),
  async addTask(t){ok(await sb.from('tasks').insert({title:t.title,due:t.due,firm_id:t.firm_id||null,contact_id:t.contact_id||null,...(t.owner?{owner:t.owner}:{}),...(t.done_at?{done_at:t.done_at}:{})}))},
  async setTask(id,u){ok(await sb.from('tasks').update(u).eq('id',id))},
  raises:async()=>ok(await sb.from('products').select('id,name,brand').order('id')),

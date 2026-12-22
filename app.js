@@ -42,13 +42,13 @@ async function show(s){const n=++turn,same=s&&me&&s.user.id===me.id&&!$('app').c
   if(ok){$('whoami').textContent=me.email;if(!booted){booted=true;boot()}}}
 
 /* ---------- routing ---------- */
-const views=['today','security','emails','docs','team','firms','match','people','warm','backers','lists','pipeline','deals','import'];
+const views=['today','linkedin','security','emails','docs','team','firms','match','people','warm','backers','lists','pipeline','deals','import'];
 function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),intro=h==='introducers',v=intro?'firms':views.includes(h)?h:'today';
   if(v==='firms'){const st=FIND.firms.state,k=String(st.kinds||'');if(intro&&k!=='Introducer'){FIND.firms.state={kinds:['Introducer']};$('firms-q').value='';buildFilters('firms')}else if(!intro&&k==='Introducer'){delete st.kinds;buildFilters('firms')}
     $('firmsH').textContent=intro?'Introducers':'Firms';$('raiseSel').textContent=intro?'Add to introducer pipeline':'Add to raise';$('regTabs').classList.toggle('hide',!intro);regTabs();$('firmsP').textContent=intro?'Wealth managers, IFAs, placement agents and introducers who can bring their clients to our deals. They are kept out of deal matching.':'Search family offices, private equity, lenders and real estate investors worldwide.'}
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===(intro?'introducers':v)));
-  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:()=>{loadBoard();crm.load('pipeline')},deals:loadDeals,security:()=>sec.load()})[v]?.();if(crm.views.includes(v))crm.load(v);else crm.badge()}
+  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:()=>{loadBoard();crm.load('pipeline')},deals:loadDeals,security:()=>sec.load(),linkedin:()=>li.load()})[v]?.();if(crm.views.includes(v))crm.load(v);else crm.badge()}
 addEventListener('hashchange',route);
 
 async function boot(){
@@ -107,7 +107,7 @@ const loadFirms=()=>run('firms'),loadPeople=()=>run('people');
 const ckCell=(k,x)=>`<td><input type="checkbox" data-sel="${x.id}" ${FIND[k].sel.has(x.id)?'checked':''} aria-label="Select ${esc(x.name)}"></td>`;
 const firmRow=f=>`<tr data-firm="${f.id}">${ckCell('firms',f)}<td><button class="lnk nm">${esc(f.name)}</button>${f.deals?` <span class="pill ok">${f.deals} deal${f.deals>1?'s':''}</span>`:''}${f.warm?` <span class="pill warm">${f.warm} known</span>`:''}${f.priority?` <span class="pill">${esc(f.priority)}</span>`:''}${f.kind==='Introducer'?` <span class="pill">${f.regulated?esc(f.regulated)+' introducer':'Introducer'}</span>`:''}<div class="sub">${esc(f.domain||'')}${f.kind==='Introducer'&&(f.offers||[]).length?' · '+esc(f.offers.join(', '))+(f.offers_checked?' ✓':''):''}</div><span data-tcf="${f.id}"></span></td><td>${esc(f.firm_type||'')}</td><td>${esc([f.city,f.country].filter(Boolean).join(', '))}</td><td class="opt">${f.employees?num(f.employees)+' staff':''}</td><td>${f.people?num(f.people):'<span class="muted">None</span>'}</td><td>${pill(f.status)}</td></tr>`;
 const personRow=c=>`<tr data-firm="${c.firm_id??''}" data-person="${c.id}">${ckCell('people',c)}<td><div class="nm">${esc(c.name)}${c.linkedin?` <a href="${esc(safeUrl(c.linkedin))}" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">LinkedIn</a>`:''}${c.warm?' <span class="pill warm">Connected</span>':''}</div><div class="sub">${esc(c.title||'')}</div><span data-tcp="${c.id}"></span></td><td><button class="lnk" data-openfirm="${c.firm_id??''}">${esc(c.firm||'')}</button>${c.proven?' <span class="pill ok">Proven</span>':''}<div class="sub">${esc(c.firm_type||'')}</div></td><td class="opt">${esc([c.city,c.country].filter(Boolean).join(', '))}</td><td><div>${c.email?`${esc(c.email)} <button class="copy" data-copy="${esc(c.email)}" data-cid="${c.id}">Copy</button>`:`<button class="copy" data-reveal="email" data-rid="${c.id}">Get email</button>`}</div><div style="margin-top:4px">${c.phone?`${esc(c.phone)} <button class="copy" data-copy="${esc(c.phone)}" data-cid="${c.id}" data-what="Phone number">Copy</button>`:`<button class="copy" data-reveal="phone" data-rid="${c.id}">Get phone</button>`}</div></td><td>${pill(c.status)}</td></tr>`;
-function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolist="${k}"]`);b.disabled=!n;$(k==='people'?'mailSel':'raiseSel').disabled=!n;$(k+'-sel').textContent=n?`${num(n)} selected`:'';const a=document.querySelector(`[data-all="${k}"]`),r=FIND[k].rows||[];a.checked=!!r.length&&r.every(x=>FIND[k].sel.has(x.id))}
+function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolist="${k}"]`);b.disabled=!n;$(k==='people'?'mailSel':'raiseSel').disabled=!n;if(k==='people')$('liSel').disabled=!n;$(k+'-sel').textContent=n?`${num(n)} selected`:'';const a=document.querySelector(`[data-all="${k}"]`),r=FIND[k].rows||[];a.checked=!!r.length&&r.every(x=>FIND[k].sel.has(x.id))}
 ['firms','people'].forEach(k=>{const F=FIND[k],box=$(k+'-filters'),go=debounce(()=>rerun(k),300);
   $(k+'-q').addEventListener('input',e=>{setF(k,'q',e.target.value.trim());go()});
   box.addEventListener('change',e=>{const t=e.target;if(t.dataset.flag)setF(k,t.dataset.flag,t.checked?'1':null);else if(t.dataset.multi){const a=new Set(F.state[t.dataset.multi]||[]);t.checked?a.add(t.value):a.delete(t.value);setF(k,t.dataset.multi,[...a])}else if(t.tagName==='SELECT')setF(k,'list',t.value);else return;rerun(k)});
@@ -123,6 +123,7 @@ function selUi(k){const n=FIND[k].sel.size,b=document.querySelector(`[data-tolis
   $(k+'-saved').onchange=async e=>{const v=e.target.value;if(!v)return;const s=saved.find(x=>String(x.id)===v);if(s)applySearch(k,s.filters)};
   document.querySelector(`[data-export="${k}"]`).onclick=()=>exportRows(k)});
 $('mailSel').onclick=()=>FIND.people.sel.size>25?toast('Choose up to 25 people at a time'):crm.compose([...FIND.people.sel]);
+$('liSel').onclick=()=>FIND.people.sel.size>100?toast('Choose up to 100 people at a time'):li.start([...FIND.people.sel]);
 $('raiseSel').onclick=()=>{const ids=[...FIND.firms.sel];location.hash==='#introducers'?crm.addIntro(ids):crm.addToRaise(ids)};
 function applySearch(k,filters){FIND[k].state=JSON.parse(JSON.stringify(filters||{}));$(k+'-q').value=filters?.q||'';buildFilters(k);rerun(k)}
 async function exportRows(k){toast('Preparing export…');const out=[],cap=sec.exportCap();for(let p=0;p<60&&out.length<cap;p++){const {data,error}=await sb.rpc('search_'+k,{p:FIND[k].state,p_limit:1000,p_offset:p*1000});if(error)return fail(error);out.push(...data.rows.map(x=>k==='firms'?{...x,segment:arrStr(x.segment)}:{name:x.name,title:x.title,seniority:x.seniority,firm:x.firm,website:x.firm_domain,firm_type:x.firm_type,city:x.city,country:x.country,email:x.email,confidence:x.email_confidence,status:x.status,linkedin:x.linkedin}));if(data.rows.length<1000)break}
@@ -182,8 +183,9 @@ async function claim(id,firm,force=false){const {data,error}=await sb.rpc('claim
   toast('Reserved for you for 14 days');openFirm(firm)}
 
 /* ---------- CRM screens (crm.js) ---------- */
-const bridge={$,esc,num,toast,fail,ask,who,dayOf,openFirm,openPerson,findIntroducers:()=>{location.hash='introducers';toast('Tick the firms you want, then Add to introducer pipeline')},gmailUrl:(...a)=>gmailUrl(...a),opener:(...a)=>opener(...a),myName:()=>myName(),me:()=>me,base:location.href};
+const bridge={day:()=>today(),$,esc,num,toast,fail,ask,who,dayOf,openFirm,openPerson,findIntroducers:()=>{location.hash='introducers';toast('Tick the firms you want, then Add to introducer pipeline')},gmailUrl:(...a)=>gmailUrl(...a),opener:(...a)=>opener(...a),myName:()=>myName(),me:()=>me,base:location.href};
 bridge.data=CRM_DATA(sb,bridge);const crm=CRM(bridge);
+const li=LINKEDIN(sb,{...bridge,safeUrl:u=>safeUrl(u),texts:(...a)=>texts(...a),pitchOf:c=>pitchOf(c),get pitches(){return PITCHES}});
 const sec=SECURITY(sb,{...bridge,say:(t,bad)=>lmsg(t,bad),retry:async()=>{const {data}=await sb.auth.getSession();show(data.session)}});
 
 /* ---------- firm drawer ---------- */
