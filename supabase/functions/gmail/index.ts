@@ -1,11 +1,12 @@
-// Gmail connection. Uses the gmail.metadata scope, so it can see addresses, dates and labels but never the text of an email.
+// Gmail connection. gmail.metadata lets it see addresses, dates and labels but never the text of an email;
+// gmail.compose lets it save drafts, and send one when the person presses Send.
 // Secrets: GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Deployed with verify_jwt off because Google calls it back directly;
 // every route does its own check (signed-in teammate, one-time state, or cron key).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 const APP = "https://links-global.github.io/investor-database/";
 const ORIGIN = "https://links-global.github.io";
 const DOMAIN = "@linksglobalpartners.com";
-const SCOPE = "openid email https://www.googleapis.com/auth/gmail.metadata";
+const SCOPE = "openid email https://www.googleapis.com/auth/gmail.metadata https://www.googleapis.com/auth/gmail.compose";
 const env = (k: string) => Deno.env.get(k) ?? "";
 const SELF = () => env("SUPABASE_URL") + "/functions/v1/gmail";
 const cors = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -43,7 +44,7 @@ async function callback(url: URL) {
   if (!String(j.scope ?? "").includes("gmail.metadata")) return back("noscope");
   const p = await (await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", { headers: { Authorization: "Bearer " + j.access_token } })).json();
   if (String(p.emailAddress ?? "").toLowerCase() !== st.owner) return back("wrongaccount");
-  const { error } = await sb.from("gmail_accounts").upsert({ owner: st.owner, token: await seal(j.refresh_token), connected_at: new Date().toISOString(), last_error: null });
+  const { error } = await sb.from("gmail_accounts").upsert({ owner: st.owner, token: await seal(j.refresh_token), scopes: String(j.scope ?? ""), connected_at: new Date().toISOString(), last_error: null });
   return back(error ? "failed" : "connected");
 }
 
@@ -104,7 +105,7 @@ async function sync(sb: any, acc: any, budget = 70000) {
           const at = +m.internalDate; if (at < st.since) { old = true; continue; }
           st.newest = Math.max(st.newest, at); st.read++;
           const h = (n: string) => m.payload?.headers?.find((x: any) => x.name.toLowerCase() === n)?.value ?? "";
-          if (st.label === "SENT") { for (const p of [...people(h("to")), ...people(h("cc"))].slice(0, 20)) rows.push([m.id, "out", p.email, tidy(p.name), at]); }
+          if (st.label === "SENT") { for (const p of [...people(h("to")), ...people(h("cc"))].slice(0, 20)) rows.push([m.id, "out", p.email, tidy(p.name), at, m.threadId]); }
           else {
             const f = people(h("from"))[0]; if (!f) continue;
             const li = /@(?:[\w-]+\.)?linkedin\.com$/.test(f.email) && h("subject").match(/^(.{3,80}?) (?:has )?accepted your invitation/i);
@@ -134,10 +135,61 @@ async function sync(sb: any, acc: any, budget = 70000) {
   return { ...total, read: st.read };
 }
 
+const canDraft = (acc: any) => String(acc?.scopes ?? "").includes("gmail.compose");
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const wide = (s: string) => b64(new TextEncoder().encode(s)).replace(/.{76}/g, "$&\r\n");
+// Headers: one line only, and split into short encoded words when they aren't plain ASCII.
+const head = (s: string) => { const t = s.replace(/[\r\n]+/g, " ").trim(); return /^[\x20-\x7e]*$/.test(t) ? t : (t.match(/.{1,12}/gu) ?? []).map((x) => `=?UTF-8?B?${b64(new TextEncoder().encode(x))}?=`).join("\r\n "); };
+// The body arrives as plain text. [Title](https://...) becomes a link, and bare web addresses are made clickable.
+const LINK = /\[([^\]\n]{1,200})\]\((https:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?])/g;
+const plain = (s: string) => s.replace(LINK, (_m, t, u, bare) => bare ?? `${t}: ${u}`);
+function html(s: string, pixel: string) {
+  let out = "", i = 0;
+  for (const m of s.matchAll(LINK)) { const u = m[2] ?? m[3]; out += esc(s.slice(i, m.index)) + `<a href="${esc(u)}">${esc(m[1] ?? u)}</a>`; i = m.index! + m[0].length; }
+  out += esc(s.slice(i));
+  return `<div dir="ltr" style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${out.replace(/\r?\n/g, "<br>\r\n")}</div>${pixel}`;
+}
+
+// Saves one email as a Gmail draft, or sends it. The row in tracked_emails was made by the app under this person's own sign-in.
+async function draft(sb: any, acc: any, email: string, input: any) {
+  if (!acc) return { error: "Connect Gmail first." };
+  if (!canDraft(acc)) return { error: "Connect Gmail again to let the app save drafts.", reconnect: true };
+  const body = String(input.body ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(String(input.id)) || !body.trim() || body.length > 20000) return { error: "That email couldn't be read." };
+  const { data: row } = await sb.from("tracked_emails").select("*").eq("id", input.id).eq("owner", email).is("sent_at", null).is("gmail_thread_id", null).maybeSingle();
+  if (!row) return { error: "That email has already been saved or sent." };
+  if (!/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/.test(row.to_email)) return { error: "That email address doesn't look right." };
+  let rt = ""; try { rt = await open(acc.token); } catch { return { error: "Please connect Gmail again.", reconnect: true }; }
+  const t = await token({ grant_type: "refresh_token", refresh_token: rt });
+  if (!t.ok) return { error: "Google didn't accept the connection. Please connect Gmail again.", reconnect: true };
+  const auth = { Authorization: "Bearer " + t.j.access_token }, api = "https://gmail.googleapis.com/gmail/v1/users/me/";
+  let subject = row.subject, threadId: string | undefined, refs = "";
+  if (input.reply && row.contact_id) {
+    // Carry on the last conversation with this person.
+    const { data: last } = await sb.from("outreach").select("external_id").eq("contact_id", row.contact_id).eq("by_email", email).eq("source", "gmail").in("channel", ["Email", "Reply"]).order("happened_on", { ascending: false }).order("id", { ascending: false }).limit(1).maybeSingle();
+    const r = last?.external_id ? await fetch(`${api}messages/${encodeURIComponent(last.external_id)}?format=metadata&metadataHeaders=Message-ID&metadataHeaders=Subject&metadataHeaders=References`, { headers: auth }) : null;
+    if (r?.ok) {
+      const m = await r.json(), h = (n: string) => m.payload?.headers?.find((x: any) => x.name.toLowerCase() === n)?.value ?? "", id = h("message-id").trim();
+      if (/^<[^<>\s]+>$/.test(id)) { threadId = m.threadId; subject = /^re:/i.test(h("subject")) ? h("subject") : "Re: " + h("subject"); refs = `In-Reply-To: ${id}\r\nReferences: ${[...(h("references").match(/<[^<>\s]+>/g) ?? []), id].slice(-10).join("\r\n ")}\r\n`; }
+    }
+  }
+  const mark = "links" + crypto.randomUUID().replace(/-/g, ""), pixel = row.track ? `<img src="${env("SUPABASE_URL")}/functions/v1/track?o=${row.id}" width="1" height="1" alt="" style="display:block">` : "";
+  const mime = `To: ${row.to_email}\r\nSubject: ${head(subject)}\r\n${refs}MIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary="${mark}"\r\n\r\n` +
+    [["plain", plain(body)], ["html", html(body, pixel)]].map(([k, v]) => `--${mark}\r\nContent-Type: text/${k}; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wide(v)}\r\n`).join("") + `--${mark}--`;
+  const message = { raw: btoa(mime).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), ...(threadId ? { threadId } : {}) };
+  const r = await fetch(api + (input.send ? "messages/send" : "drafts"), { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(input.send ? message : { message }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error("draft", r.status, j?.error?.status); return { error: r.status === 403 ? "Google hasn't given the app permission to write drafts. Connect Gmail again and tick every box." : "Gmail couldn't save that email. Please try again.", reconnect: r.status === 403 }; }
+  const thread = input.send ? j.threadId : j.message?.threadId;
+  const { error } = await sb.from("tracked_emails").update({ gmail_thread_id: thread ?? null, subject, ...(input.send ? { sent_at: new Date().toISOString() } : {}) }).eq("id", row.id);
+  if (error) console.error("draft row", error.message);
+  return { ok: true, sent: !!input.send, url: `https://mail.google.com/mail/?authuser=${encodeURIComponent(email)}#${input.send ? "sent" : "drafts"}${thread ? "/" + thread : ""}` };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method === "GET") return callback(new URL(req.url));
-  const sb = admin(), { action } = await req.json().catch(() => ({}));
+  const sb = admin(), input = await req.json().catch(() => ({})), { action } = input;
   if (action === "cron") {
     const { data: k } = await sb.from("app_secrets").select("value").eq("name", "gmail_cron").single();
     if (!k?.value || req.headers.get("x-cron-key") !== k.value) return reply({ error: "no" }, 401);
@@ -149,7 +201,7 @@ Deno.serve(async (req: Request) => {
   const { data: u } = await sb.auth.getUser((req.headers.get("Authorization") || "").replace(/^Bearer /i, "")), email = u?.user?.email?.toLowerCase();
   if (!email || !u.user.email_confirmed_at || !email.endsWith(DOMAIN)) return reply({ error: "Please sign in again." }, 401);
   const { data: acc } = await sb.from("gmail_accounts").select("*").eq("owner", email).maybeSingle();
-  if (action === "status") return reply({ ready: !!(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET")), connected: !!acc, last_sync: acc?.last_sync ?? null, reading: acc ? (await progress(sb, email))?.read ?? null : null, error: acc?.last_error ?? null });
+  if (action === "status") return reply({ ready: !!(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET")), connected: !!acc, can_draft: canDraft(acc), last_sync: acc?.last_sync ?? null, reading: acc ? (await progress(sb, email))?.read ?? null : null, error: acc?.last_error ?? null });
   if (action === "start") {
     if (!env("GOOGLE_CLIENT_ID") || !env("GOOGLE_CLIENT_SECRET")) return reply({ error: "Gmail isn't set up yet. The one-time Google setup comes first." });
     const { data: s, error } = await sb.from("gmail_states").insert({ owner: email }).select("state").single();
@@ -157,6 +209,7 @@ Deno.serve(async (req: Request) => {
     return reply({ url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env("GOOGLE_CLIENT_ID"), redirect_uri: SELF(), response_type: "code", scope: SCOPE, access_type: "offline", prompt: "consent", login_hint: email, state: s.state }) });
   }
   if (action === "sync") return acc ? reply(await sync(sb, acc)) : reply({ error: "Connect Gmail first." });
+  if (action === "draft") return reply(await draft(sb, acc, email, input));
   if (action === "disconnect") {
     if (acc) { try { await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: await open(acc.token) }) }); } catch { /* the stored copy is removed either way */ } await sb.from("gmail_accounts").delete().eq("owner", email); await sb.from("app_secrets").delete().eq("name", pkey(email)); }
     return reply({ ok: true });
