@@ -62,6 +62,7 @@ const start=guard(async ids=>{const me=b.me().email,since=new Date(Date.now()-90
   const left=Object.entries(why).filter(x=>x[1]).map(([k,n])=>`${num(n)} ${k}`),skipped=left.length?`<p class="muted" style="margin:0">Left out: ${left.join(', ')}.</p>`:'';
   if(!go.length)return toast('Nobody to add. '+left.join(', '));
   const P=Object.entries(b.pitches).filter(([k])=>k!=='custom'),custom=JSON.parse(localStorage.getItem('pitchCustom')||'null');if(custom?.short)P.push(['custom',{...custom,name:'Your own wording'}]);
+  if(!P.length)return toast('Write the wording for a deal first, from Outreach campaign on any firm');
   ask(`Line up ${num(go.length)} on LinkedIn`,`<div><label for="mdR">Deal</label><select id="mdR">${P.map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}</select></div><div><label for="mdA">New people a day</label><input id="mdA" type="number" min="1" max="${DAILY}" value="${DAILY}" required></div><p class="muted" style="margin:0">You send each one yourself. The note and the message are written for you, and the message waits until they accept.</p>${skipped}`,'Line them up',guard(async()=>{
     const per=Math.min(DAILY,Math.max(1,+$('mdA').value||DAILY)),[key,p]=P.find(([k])=>k===$('mdR').value),pitch=JSON.stringify({key,subject:p.subject,long:p.long,short:p.short});
     // Fill each working day up to the daily number, counting what is already lined up.
