@@ -39,7 +39,7 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 .existing{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(200,60,40,.08);border-left:3px solid #c0392b;font-size:14px}.existing a{color:#c0392b}
 .unproven{margin-top:18px;padding:10px 12px;border:1px dashed rgba(127,127,127,.4);border-radius:8px}.unproven summary{cursor:pointer;font-weight:600}
 </style>
-<link rel="stylesheet" href="crm.css?v=3">
+<link rel="stylesheet" href="crm.css?v=4">
 </head>
 <body>
 
@@ -110,6 +110,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
     <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Today<span class="cnt hide" id="tdCount"></span></a>
     <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
     <a href="#emails" data-v="emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Emails</a>
+    <a href="#linkedin" data-v="linkedin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13.5a3 3 0 0 1 5 0V17"/></svg>LinkedIn</a>
     <a href="#docs" data-v="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Documents</a>
     <a href="#team" data-v="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Team</a>
     <div class="grp">Find investors</div>
@@ -187,6 +188,12 @@ td .sub{font-size:13px;color:var(--mute)}
   <div id="emGm"></div><div id="emBody"></div>
 </section>
 
+<section id="v-linkedin" class="view hide">
+  <div class="top"><div><h1>LinkedIn</h1><p>Work through today’s requests and messages, one at a time.</p></div></div>
+  <div class="stats" id="liStats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
+  <div id="liNow" style="margin-bottom:18px"></div><div id="liRest"></div>
+</section>
+
 <section id="v-docs" class="view hide" data-crm>
   <div class="top"><div><h1>Documents</h1><p>Send these from any email and see who reads them.</p></div><button class="btn" data-dclink="1">Add a video or web link</button></div>
   <div class="dz"><button class="btn pri" data-dcadd="1">Add files</button><span class="muted" id="dcMsg" role="status">or drop them here. PDFs show page-by-page reading. Up to 50 MB each.</span><input id="dcFile" type="file" multiple class="hide" aria-label="Add files" accept=".pdf,.mp4,.webm,.mov,.m4v,.png,.jpg,.jpeg,.docx,.pptx,.xlsx"></div>
@@ -261,7 +268,7 @@ td .sub{font-size:13px;color:var(--mute)}
     <aside class="filters" id="people-filters" aria-label="Filters"></aside>
     <div>
       <div class="bar" style="grid-template-columns:minmax(0,1fr)"><div class="q"><label for="people-q">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="people-q" type="search" placeholder="Name, title, firm or email"></div></div>
-      <div class="tools"><button class="btn filtbtn" data-filt="people">Filters</button><button class="btn" data-tolist="people" disabled>Add to list</button><button class="btn" id="mailSel" disabled>Email</button><span class="muted" id="people-sel" role="status"></span><span class="sp"></span><select id="people-saved" aria-label="Saved searches"></select><button class="btn" data-save="people">Save search</button></div>
+      <div class="tools"><button class="btn filtbtn" data-filt="people">Filters</button><button class="btn" data-tolist="people" disabled>Add to list</button><button class="btn" id="mailSel" disabled>Email</button><button class="btn" id="liSel" disabled>LinkedIn</button><span class="muted" id="people-sel" role="status"></span><span class="sp"></span><select id="people-saved" aria-label="Saved searches"></select><button class="btn" data-save="people">Save search</button></div>
       <div class="active" id="people-active"></div>
       <div class="tbl"><table class="stack-t"><thead><tr><th style="width:40px"><input type="checkbox" data-all="people" aria-label="Select all on this page"></th><th>Person</th><th>Firm</th><th class="opt">Location</th><th>Email and phone</th><th>Status</th></tr></thead><tbody id="people-rows"></tbody></table>
         <div class="pager"><span id="people-count" role="status"></span><span><button class="btn" data-pg="-1" data-k="people">Previous</button> <button class="btn" data-pg="1" data-k="people">Next</button></span></div></div>
@@ -355,9 +362,10 @@ td .sub{font-size:13px;color:var(--mute)}
 
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/papaparse-5.4.1.min.js"></script>
-<script src="crm-data.js?v=3"></script>
-<script src="crm.js?v=3"></script>
+<script src="crm-data.js?v=4"></script>
+<script src="crm.js?v=4"></script>
 <script src="security.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="linkedin.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
