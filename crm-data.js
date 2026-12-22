@@ -18,13 +18,13 @@ const D={
  introFirms:async()=>ok(await sb.from('introducer_firms').select('id,firm_id,stage,owner,note,stage_since,firms(name)').order('stage_since').limit(1000)).map(r=>({...r,firm:r.firms?.name||''})),
  async addIntro(ids){ok(await sb.from('introducer_firms').upsert(ids.map(f=>({firm_id:f})),{onConflict:'firm_id',ignoreDuplicates:true}))},
  async setIntro(id,u){ok(await sb.from('introducer_firms').update(u).eq('id',id))},
- async introInvestors(f){let q=sb.from('introduced_investors').select('*,firms(name),products(name)').order('stage_since').limit(1000);if(f)q=q.eq('firm_id',f);return ok(await q).map(r=>({...r,firm:r.firms?.name||'',raise:r.products?.name||''}))},
+ async introInvestors(f){let q=sb.from('introduced_investors').select('*,introducer_firms(firms(name)),products(name)').order('stage_since').limit(1000);if(f)q=q.eq('firm_id',f);return ok(await q).map(r=>({...r,firm:r.introducer_firms?.firms?.name||'',raise:r.products?.name||''}))},
  async addInvestor(u){ok(await sb.from('introduced_investors').insert(u))},async setInvestor(id,u){ok(await sb.from('introduced_investors').update(u).eq('id',id))},
  templates:async()=>ok(await sb.from('email_templates').select('*').order('name')),
  async saveTemplate({id,...t}){t.updated_at=new Date().toISOString();const q=id?sb.from('email_templates').update(t).eq('id',id):sb.from('email_templates').insert(t);const {data,error}=await q.select('id').single();if(error?.code==='23505')throw new Error('There is already a template with that name');return ok({data,error}).id},
  async delTemplate(id){ok(await sb.from('email_templates').delete().eq('id',id))},
  emails:firm=>rpc('crm_emails',{p_firm:firm||null,p_limit:200}),
- async contacts(ids){const cs=ok(await sb.from('contacts').select('id,name,email,firm_id,firms(id,name,asset_classes)').in('id',ids)),fs=[...new Set(cs.map(c=>c.firm_id).filter(Boolean))];
+ async contacts(ids){const cs=ok(await sb.from('contacts').select('id,name,email,firm_id,do_not_contact,firms(id,name,asset_classes)').in('id',ids)),fs=[...new Set(cs.map(c=>c.firm_id).filter(Boolean))];
   const [deals,out]=await Promise.all([sb.from('deals').select('firm_id,counterparty,year').in('firm_id',fs).order('year',{ascending:false,nullsFirst:false}).then(ok),sb.from('outreach').select('contact_id,channel,by_email,happened_on,source').in('contact_id',ids).order('happened_on',{ascending:false}).limit(1000).then(ok)]);
   return ids.map(i=>cs.find(c=>c.id===i)).filter(Boolean).map(c=>{const o=out.filter(x=>x.contact_id===c.id),l=o.find(x=>!['Reply','Claimed'].includes(x.channel)&&x.by_email!==b.me().email&&new Date(x.happened_on)>Date.now()-90*864e5);return {...c,firm:c.firms||{},deals:deals.filter(d=>d.firm_id===c.firm_id),replied:o.some(x=>['Reply','Call','Meeting'].includes(x.channel)),emailed:o.some(x=>x.source==='gmail'&&x.by_email===b.me().email),by:l?.by_email,on:l?.happened_on}})},
  settings:async()=>ok(await sb.from('mail_settings').select('*').eq('owner',b.me().email).maybeSingle())||{},
