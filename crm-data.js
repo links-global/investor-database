@@ -3,16 +3,17 @@ window.CRM_DATA=(sb,b)=>{
 const ok=({data,error})=>{if(error)throw error;return data};
 const rpc=async(f,p)=>ok(await sb.rpc(f,p))||[];
 const gm=async body=>{const {data,error}=await sb.functions.invoke('gmail',{body});return error?{error:'Gmail is not available right now.'}:data};
+const RAISE='id,firm_id,stage,owner,note,stage_since,amount,close_on,checks,closing,lost_reason';
 const TASK='id,firm_id,contact_id,title,due,owner,firms(name),contacts(name)',flat=t=>({...t,firm:t.firms?.name,person:t.contacts?.name});
 const D={
  async today(mine){const me=b.me().email;let q=sb.from('tasks').select(TASK).is('done_at',null).order('due').limit(300),c=sb.from('campaigns').select('id,firm_id,contact_id,steps,created_by,firms(name),contacts(name)').eq('status','active').limit(500);if(mine){q=q.eq('owner',me);c=c.eq('created_by',me)}
-  const [t,cs,missed,quiet,feed]=await Promise.all([q.then(ok),c.then(ok),rpc('crm_missed'),rpc('crm_quiet',{p_days:7}),rpc('crm_feed',{p_limit:25})]);
-  return {tasks:t.map(flat),steps:cs.flatMap(p=>p.steps.filter(s=>!s.done&&!s.skip).slice(0,1).map(s=>({title:s.label,due:s.due,ch:s.ch,firm_id:p.firm_id,contact_id:p.contact_id,owner:p.created_by,firm:p.firms?.name,person:p.contacts?.name}))),missed:mine?missed.filter(m=>m.owner===me):missed,quiet,feed}},
+  const [t,cs,missed,quiet,feed,warm]=await Promise.all([q.then(ok),c.then(ok),rpc('crm_missed'),rpc('crm_quiet',{p_days:7}),rpc('crm_feed',{p_limit:25}),rpc('crm_nurture',{p_days:30})]);
+  return {tasks:t.map(flat),steps:cs.flatMap(p=>p.steps.filter(s=>!s.done&&!s.skip).slice(0,1).map(s=>({title:s.label,due:s.due,ch:s.ch,firm_id:p.firm_id,contact_id:p.contact_id,owner:p.created_by,firm:p.firms?.name,person:p.contacts?.name}))),missed:mine?missed.filter(m=>m.owner===me):missed,quiet,feed,warm:mine?warm.filter(m=>m.owner===me):warm}},
  missed:()=>rpc('crm_missed'),team:d=>rpc('crm_team_report',{p_days:d}),people:()=>rpc('crm_team'),
  async addTask(t){ok(await sb.from('tasks').insert({title:t.title,due:t.due,firm_id:t.firm_id||null,contact_id:t.contact_id||null,...(t.owner?{owner:t.owner}:{}),...(t.done_at?{done_at:t.done_at}:{})}))},
  async setTask(id,u){ok(await sb.from('tasks').update(u).eq('id',id))},
  raises:async()=>ok(await sb.from('products').select('id,name,brand').order('id')),
- raiseFirms:async p=>ok(await sb.from('raise_firms').select('id,firm_id,stage,owner,note,stage_since,firms(name)').eq('product_id',p).order('stage_since').limit(1000)).map(r=>({...r,firm:r.firms?.name||''})),
+ raiseFirms:async p=>ok(await sb.from('raise_firms').select(RAISE+',firms(name)').eq('product_id',p).order('stage_since').limit(1000)).map(r=>({...r,firm:r.firms?.name||''})),
  async addRaise(ids,p,stage){ok(await sb.from('raise_firms').upsert(ids.map(f=>({product_id:p,firm_id:f,stage})),{onConflict:'product_id,firm_id',ignoreDuplicates:true}))},
  async setRaise(id,u){ok(await sb.from('raise_firms').update(u).eq('id',id))},async delRaise(id){ok(await sb.from('raise_firms').delete().eq('id',id))},
  introFirms:async()=>ok(await sb.from('introducer_firms').select('id,firm_id,stage,owner,note,stage_since,firms(name)').order('stage_since').limit(1000)).map(r=>({...r,firm:r.firms?.name||''})),
@@ -43,6 +44,6 @@ const D={
   ok(await sb.storage.from('docs').upload(path,f,{contentType:mime}));try{await D.addDoc({title:title||'Document',kind:/^video/.test(mime)?'video':'file',path,mime,size:f.size})}catch(e){await sb.storage.from('docs').remove([path]);throw e}},
  newLink:async(id,label)=>ok(await sb.from('doc_links').insert({doc_id:id,label}).select('token').single()).token,
  async setLink(t,revoked){ok(await sb.from('doc_links').update({revoked}).eq('token',t))},
- async firm(id){const [t,r,e,f,i,n]=await Promise.all([sb.from('tasks').select(TASK).eq('firm_id',id).is('done_at',null).order('due').then(ok),sb.from('raise_firms').select('id,stage,note,stage_since,products(name)').eq('firm_id',id).then(ok),D.emails(id),sb.from('firms').select('name,kind').eq('id',id).single().then(ok),sb.from('introducer_firms').select('stage,stage_since').eq('firm_id',id).maybeSingle().then(ok),sb.from('introduced_investors').select('id',{count:'exact',head:true}).eq('firm_id',id)]);return {name:f.name,isIntro:f.kind==='Introducer',intro:i&&{...i,investors:n.count||0},tasks:t.map(flat),raises:r.map(x=>({...x,raise:x.products?.name})),emails:e}},
+ async firm(id){const [t,r,e,f,i,n]=await Promise.all([sb.from('tasks').select(TASK).eq('firm_id',id).is('done_at',null).order('due').then(ok),sb.from('raise_firms').select(RAISE+',products(name)').eq('firm_id',id).then(ok),D.emails(id),sb.from('firms').select('name,kind').eq('id',id).single().then(ok),sb.from('introducer_firms').select('stage,stage_since').eq('firm_id',id).maybeSingle().then(ok),sb.from('introduced_investors').select('id',{count:'exact',head:true}).eq('firm_id',id)]);return {name:f.name,isIntro:f.kind==='Introducer',intro:i&&{...i,investors:n.count||0},tasks:t.map(flat),raises:r.map(x=>({...x,raise:x.products?.name})),emails:e}},
  async quick(q){const [f,p]=await Promise.all([rpc('search_firms',{p:{q},p_limit:6}),rpc('search_people',{p:{q},p_limit:6})]);return [...(f.rows||[]).map(x=>({k:'f',id:x.id,name:x.name,sub:[x.firm_type,x.country].filter(Boolean).join(', ')})),...(p.rows||[]).map(x=>({k:'p',id:x.id,name:x.name,sub:[x.title,x.firm].filter(Boolean).join(', ')}))]}
 };return D};
