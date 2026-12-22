@@ -86,7 +86,7 @@ function drawBoard(){const key=pmode+raise+intro;if(key!==shown){shown=key;$('rB
 const move=guard(async(id,stage)=>{const c=cards.find(x=>x.id===id);if(!c||c.stage===stage)return;const old={...c},B=bd;
   if(B.stages===CSTAGES&&(c.status||STATUS[0])===STATUS[0]&&['Reviewing','Committed','Invested'].includes(stage)){drawBoard();toast('Confirm their investor status first');return investor(c)}
   if(B.stages===STAGES&&needsCheck(c,stage)){drawBoard();toast('Confirm they are a professional investor first');return qualify(c)}
-  c.stage=stage;c.stage_since=new Date().toISOString();if(B.stages===STAGES)B.stats=forecast(cards);drawBoard();
+  c.stage=stage;c.stage_since=new Date().toISOString();if(stage!=='Passed')c.lost_reason=null;if(B.stages===STAGES)B.stats=forecast(cards);drawBoard();
   try{await B.set(id,{stage});toast(`${B.name(c)} moved to ${stage}`);if(B.stages!==STAGES)loadRaise();else after(c,stage)}catch(e){Object.assign(c,old);drawBoard();throw e}});
 // Closing needs a figure, and a reason for each no is how we learn who to approach next time.
 const after=(c,stage)=>{if(stage==='Passed'&&!c.lost_reason)whyNot(c);else if(stage==='Closed'&&!c.amount)qualify(c)};
@@ -130,7 +130,8 @@ let brands=[];
 function lint(t,isTpl){const w=[];if(/\bNDA\b|non-?disclosure/i.test(t))w.push('This mentions an NDA. Leave it out of cold emails.');brands.forEach(x=>{if(x&&t.toLowerCase().includes(x.toLowerCase()))w.push(`This names ${x}. Cold emails should describe the company, not name it.`)});if(/one of only/i.test(t))w.push('Say \u201cone of a handful\u201d, not \u201cone of only\u201d.');if(/links( global partners)?( is|,? an?|\u2019s| are)[^.]{0,30}(fca|regulated|authori[sz]ed)/i.test(t))w.push('This may suggest Links is FCA-regulated.');
   const un=[...t.matchAll(/\{\{[^}]*\}\}/g)].map(m=>m[0]).filter(x=>!isTpl||!TOK.some(k=>k[0]===x));if(un.length)w.push(`${un.join(', ')} won\u2019t be filled in.`);return w}
 const warnHtml=w=>w.length?`<div class="warnbox" role="status">${w.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'';
-const fill=(t,c,sig,docs)=>t.replaceAll('{{first_name}}',c.first||'there').replaceAll('{{firm}}',c.firm.name||'your firm').replaceAll('{{opener}}',b.opener(c.firm,c.deals)).replaceAll('{{signature}}',sig).replaceAll('{{documents}}',docs);
+// Filled in one pass, so nothing inside a name or sign-off is read as a placeholder or a pattern.
+const fill=(t,c,sig,docs)=>{const v={first_name:c.first||'there',firm:c.firm.name||'your firm',opener:b.opener(c.firm,c.deals),signature:sig,documents:docs};return t.replace(/\{\{(\w+)\}\}/g,(m,k)=>Object.hasOwn(v,k)?v[k]:m)};
 function placeDocs(body,n){if(!n||body.includes('{{documents}}'))return body;return body.includes('{{signature}}')?body.replace('{{signature}}','{{documents}}\n\n{{signature}}'):body+'\n\n{{documents}}'}
 const compose=guard(async(ids,o={})=>{const [all,ts,docs,set,g,rs]=await Promise.all([D.contacts(ids),D.templates(),D.docs(),D.settings(),gmailState(),D.raises()]);brands=rs.map(r=>r.brand).filter(Boolean);
   all.forEach(c=>c.first=firstName(c.name));const to=all.filter(c=>c.email&&!c.do_not_contact),none=all.filter(c=>!c.email&&!c.do_not_contact),dnc=all.filter(c=>c.do_not_contact),one=to.length===1;

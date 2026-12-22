@@ -12,7 +12,9 @@ const num=n=>n==null?'':Number(n).toLocaleString('en-GB');
 const money=c=>({GBP:'£',USD:'$',EUR:'€'})[c||'GBP']||(c+' ');
 const pill=s=>`<span class="pill s-${esc(s)}">${esc(s)}</span>`;
 const debounce=(f,ms=250)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
-const fail=e=>{console.error(e);toast(e?.message||'Something went wrong')};
+// Database messages people may run into, in plain words.
+const PLAIN=[[/professional_before_data_room/,'Confirm they are a professional investor first'],[/status_before_review/,'Confirm the investor\u2019s status first, or move them back to Suitability check'],[/statement timeout/,'That search took too long. Try it with fewer filters.'],[/row-level security|permission denied/,'You don\u2019t have access to do that']];
+const fail=e=>{console.error(e);const m=e?.message||'';toast(PLAIN.find(([r])=>r.test(m))?.[1]||m||'Something went wrong')};
 
 /* ---------- auth ---------- */
 const lmsg=(t,err)=>{const m=$('lMsg');m.textContent=t;m.className='msg'+(err?' err':'');};
@@ -208,7 +210,7 @@ async function openFirm(id){
   const opt=(arr,v)=>arr.map(s=>`<option ${s===v?'selected':''}>${esc(s)}</option>`).join('');
   $('drawerIn').innerHTML=`
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h2>${esc(f.name)}</h2><p class="muted" style="margin:4px 0 0">${esc([f.firm_type,[f.city,f.country].filter(Boolean).join(', '),f.employees?num(f.employees)+' staff':''].filter(Boolean).join(' · '))}</p>
-  <p style="margin:6px 0 0">${f.domain?`<a href="https://${esc(f.domain)}" target="_blank" rel="noopener">${esc(f.domain)}</a>`:''}${f.linkedin?` · <a href="${esc(f.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</p></div><div style="display:flex;gap:6px;align-items:start"><button class="btn pri" data-campaign="${f.id}">${(camps||[]).length?'New campaign':'Outreach campaign'}</button><button class="btn ghost" data-close aria-label="Close">✕</button></div></div>
+  <p style="margin:6px 0 0">${f.domain?`<a href="https://${esc(f.domain)}" target="_blank" rel="noopener">${esc(f.domain)}</a>`:''}${f.linkedin?` · <a href="${esc(safeUrl(f.linkedin))}" target="_blank" rel="noopener">LinkedIn</a>`:''}</p></div><div style="display:flex;gap:6px;align-items:start"><button class="btn pri" data-campaign="${f.id}">${(camps||[]).length?'New campaign':'Outreach campaign'}</button><button class="btn ghost" data-close aria-label="Close">✕</button></div></div>
   <div id="crmFirm"></div>
   ${(camps||[]).map(cp=>campaignHtml(cp,f,cs,dls,logs)).join('')}
   <div class="kv">
