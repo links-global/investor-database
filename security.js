@@ -16,7 +16,7 @@ async function gate(s){session=s;
   if(idle()&&Date.now()-new Date(s.user.last_sign_in_at||0)>IDLE){await sb.auth.signOut();return false}touch();
   const {data,error}=await sb.rpc('my_access');
   document.querySelector('nav [data-v="security"]').classList.toggle('hide',error?.code==='PGRST202');
-  if(error){if(error.code==='PGRST202')return true;b.say('We couldn\u2019t check your access. Please refresh the page.',1);return false}
+  if(error){if(error.code==='PGRST202'){acc={admin:true};return true}b.say('We couldn\u2019t check your access. Please refresh the page.',1);return false}
   acc=data;
   if(data.block==='code'){codeScreen();return false}
   if(data.block==='enrol'){enrolScreen($('gate'),()=>b.retry());panel(true);return false}
