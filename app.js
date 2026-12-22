@@ -52,7 +52,7 @@ function route(){const h=location.hash.slice(1)==='contacts'?'people':location.h
 addEventListener('hashchange',route);
 
 async function boot(){
-  await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets()]);buildFilters('firms');buildFilters('people');route();gmailReturn();}
+  await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets(),loadPitches()]);buildFilters('firms');buildFilters('people');route();gmailReturn();}
 
 async function loadStats(retry){const {data,error}=await sb.rpc('db_stats');if(error||!data){if(!retry){await new Promise(z=>setTimeout(z,1500));return loadStats(1)}return fail(error||{message:'Could not load the filter lists. Refresh to try again.'})}stats=data;
   $('stats').innerHTML=[['Firms',num(data.firms)],['Introducers',num(data.introducers||0)],['People',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
@@ -143,7 +143,7 @@ async function loadLists(){const {data,error}=await sb.from('lists').select('id,
 $('listCards').addEventListener('click',e=>{const o=e.target.closest('[data-ol]'),d=e.target.closest('[data-dl]');if(o){const k=o.dataset.ol;FIND[k].state={list:o.dataset.id};$(k+'-q').value='';buildFilters(k);FIND[k].page=0;FIND[k].sel.clear();location.hash=k}
   if(d){const l=lists.find(x=>String(x.id)===d.dataset.dl);ask('Delete list',`<p>Delete “${esc(l.name)}”? The firms and people in it stay in the database.</p>`,'Delete',async()=>{const {error}=await sb.from('lists').delete().eq('id',l.id);if(error){fail(error);return false}await loadLists();['firms','people'].forEach(k=>{if(String(FIND[k].state.list)===String(l.id))delete FIND[k].state.list;buildFilters(k)});toast('List deleted')})}});
 async function makeList(name){const {data,error}=await sb.from('lists').insert({name}).select('id').single();if(error){toast(error.code==='23505'?'There is already a list with that name':error.message);return null}return data.id}
-$('newList').onclick=()=>ask('New list','<div><label for="mdName">Name</label><input id="mdName" required maxlength="80" placeholder="e.g. Verto lenders"></div>','Create list',async()=>{const id=await makeList($('mdName').value.trim());if(!id)return false;await loadLists();['firms','people'].forEach(buildFilters);toast('List created')});
+$('newList').onclick=()=>ask('New list','<div><label for="mdName">Name</label><input id="mdName" required maxlength="80" placeholder="e.g. Housebuilder lenders"></div>','Create list',async()=>{const id=await makeList($('mdName').value.trim());if(!id)return false;await loadLists();['firms','people'].forEach(buildFilters);toast('List created')});
 function addToList(k,ids){if(!ids.length)return;ask(`Add ${num(ids.length)} ${k==='firms'?(ids.length===1?'firm':'firms'):(ids.length===1?'person':'people')} to a list`,`<div><label for="mdList">List</label><select id="mdList">${lists.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}<option value="">New list</option></select></div><div id="mdNewBox" class="${lists.length?'hide':''}"><label for="mdName">New list name</label><input id="mdName" maxlength="80"></div>`,'Add',async()=>{let id=$('mdList').value;if(!id){const n=$('mdName').value.trim();if(!n){toast('Name the list');return false}id=await makeList(n);if(!id)return false}
     const col=k==='firms'?'firm_id':'contact_id';const {error}=await sb.from('list_items').upsert(ids.map(x=>({list_id:+id,[col]:x})),{onConflict:'list_id,firm_id,contact_id',ignoreDuplicates:true});if(error){fail(error);return false}
     FIND[k].sel.clear();$(k+'-rows').querySelectorAll('[data-sel]').forEach(c=>c.checked=false);selUi(k);await loadLists();['firms','people'].forEach(buildFilters);toast('Added to list')});
@@ -264,14 +264,11 @@ $('addFirm').onclick=async()=>{$('drawerIn').innerHTML=`<div style="display:flex
 // One button on a firm or person: checks nobody at Links has been in touch, shows every route in
 // (warm intro, LinkedIn, email, phone, WhatsApp, events, website, letter), writes the messages
 // following Carl's outreach rules, and turns the ticked routes into dated steps the team can see.
-const PITCHES={
-  hpp:{name:'UK home purchase plan: £20m equity partner',subject:'UK residential property – £20m equity partner',
-    long:'We\'re working with an FCA-authorised UK Home Purchase Plan provider, one of a handful in the market. Buyers move in with no deposit, rent for two years and build their deposit through a rental rebate, with the purchase price fixed from day one. The homes are completed new-builds bought around 16.5% below market value, and 265 have been funded so far.\n\nThey\'re looking for a single partner for the £20m equity slice of a £260m programme, and there\'s room to go further with senior funding or forward flow on future programmes.',
-    short:'an FCA-authorised UK Home Purchase Plan provider looking for a £20m equity partner'},
-  verto:{name:'Zero-carbon housebuilder, South West',subject:'Zero-carbon housebuilder in the South West – funding partner',
-    long:'We\'re working with a zero-carbon housebuilder in the South West of England that is looking for funding partners for its next schemes.',
-    short:'a zero-carbon South West housebuilder looking for development funding'},
-  custom:{name:'Something else (write your own)',subject:'',long:'',short:''}};
+// The wording for each deal is kept with the deal in the database, because this file is public.
+let PITCHES={custom:{name:'Something else (write your own)',subject:'',long:'',short:''}};
+async function loadPitches(){const {data,error}=await sb.from('products').select('id,name,pitch').order('id');if(error)return fail(error);
+  PITCHES={...Object.fromEntries(data.filter(p=>p.pitch).map(p=>['deal'+p.id,{...p.pitch,name:p.pitch.name||p.name}])),custom:PITCHES.custom}}
+const mainPitch=()=>Object.values(PITCHES)[0];
 const DISCLAIMER='This is for professional and institutional investors only. Capital is at risk and nothing here is advice.';
 const myName=()=>{const p=(me?.email||'').split('@')[0].split(/[._]/)[0]||'';return p?p[0].toUpperCase()+p.slice(1):''};
 const first=n=>(n||'').trim().split(/\s+/)[0]||'there';
@@ -324,15 +321,15 @@ function stepAction(k,f,c,t){const li=c?.linkedin?safeUrl(c.linkedin):`https://w
    web:{url:f.domain?'https://'+f.domain:'',go:'Open website',copy:t.web},
    event:{url:`https://www.google.com/search?q=${enc('"'+f.name+'" conference speaker '+new Date().getFullYear())}`,go:'Search events'},
    letter:{url:`https://www.google.com/maps/search/${enc(f.name+' '+[f.city,f.country].filter(Boolean).join(' '))}`,go:'Find address',copy:t.letter}})[k]||{}}
-const pitchOf=cp=>{try{return JSON.parse(cp.pitch)}catch(_){return PITCHES.hpp}};
+const pitchOf=cp=>{try{return JSON.parse(cp.pitch)}catch(_){return mainPitch()}};
 
 // The planner: opens in the drawer.
 async function openCampaign(fid,cid){
   const [{data:f,error},{data:cs},{data:dls},{data:paths},{data:act}]=await Promise.all([sb.from('firms').select('*').eq('id',fid).single(),sb.from('contacts').select('*').eq('firm_id',fid).order('email',{nullsFirst:false}),sb.from('deals').select('counterparty,year').eq('firm_id',fid).order('year',{ascending:false,nullsFirst:false}),sb.rpc('outreach_paths',{p_firm:fid}),sb.from('campaigns').select('id,created_by,created_at').eq('firm_id',fid).eq('status','active')]);
   if(error)return fail(error);
   $('drawerIn').onclick=null;const c=(cs||[]).find(x=>x.id===+cid)||(cs||[]).find(x=>!x.do_not_contact)||null,hist=(paths?.history||[]).filter(h=>h.ch!=='Claimed'||h.by!==me.email);
-  const pk=localStorage.getItem('pitchKey')||'hpp',saved=JSON.parse(localStorage.getItem('pitchCustom')||'null');
-  const p=pk==='custom'&&saved?saved:PITCHES[pk]||PITCHES.hpp,rs=routes(f,c,paths);
+  const last=localStorage.getItem('pitchKey'),pk=PITCHES[last]?last:Object.keys(PITCHES)[0],saved=JSON.parse(localStorage.getItem('pitchCustom')||'null');
+  const p=pk==='custom'&&saved?saved:PITCHES[pk]||mainPitch(),rs=routes(f,c,paths);
   const chan=(lab,val,need)=>`<div style="flex:1;min-width:150px;background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:8px 10px"><div class="muted" style="font-size:12px">${lab}</div><div style="font-size:14px">${val||'<span class="muted">Not on file</span>'}</div>${need||''}</div>`;
   $('drawerIn').innerHTML=`<div id="cpBox">
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><p class="muted" style="margin:0;font-size:13px"><button class="lnk" data-openfirm="${f.id}">← ${esc(f.name)}</button></p><h2>Outreach campaign</h2><p class="muted" style="margin:4px 0 0">Pick the routes in, check the wording, and the steps go on the firm with dates for the whole team to see.</p></div><button class="btn ghost" data-close aria-label="Close">✕</button></div>
@@ -343,7 +340,8 @@ async function openCampaign(fid,cid){
   <div class="sec"><h3>The deal</h3><select id="cpPitch" aria-label="Deal">${Object.entries(PITCHES).map(([k,v])=>`<option value="${k}" ${k===pk?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
     <label for="cpSub" style="margin-top:10px">Email subject</label><input id="cpSub" value="${esc(p.subject)}">
     <label for="cpLong" style="margin-top:10px">How the email describes it (never name the company)</label><textarea id="cpLong" style="min-height:130px">${esc(p.long)}</textarea>
-    <label for="cpShort" style="margin-top:10px">One-line version for LinkedIn, WhatsApp and calls</label><input id="cpShort" value="${esc(p.short)}"></div>
+    <label for="cpShort" style="margin-top:10px">One-line version for LinkedIn, WhatsApp and calls</label><input id="cpShort" value="${esc(p.short)}">
+    <button class="btn" id="cpKeep" style="margin-top:10px">Save this wording for the team</button></div>
   <div class="sec"><h3>Routes in</h3><p class="muted" style="font-size:13px;margin:0 0 8px">Tick the ones to use and set the day for each. Day 0 is today.</p>
     ${rs.map(r=>`<div class="person" style="align-items:start"><label style="display:flex;gap:10px;align-items:start;margin:0;font-size:14.5px;color:var(--ink);font-weight:500;flex:1"><input type="checkbox" data-route="${r.k}" ${r.on?'checked':''} style="width:auto;margin-top:4px"><span>${esc(r.label)}${r.ready?'':' <span class="pill">needs details</span>'}<span class="muted" style="display:block;font-size:13px;font-weight:400">${r.why}</span>${r.need?`<button class="copy" data-cpreveal="${r.need}" data-rid="${c.id}" style="margin-top:4px">${r.need==='email'?'Get email (1 credit)':'Get phone (5 credits)'}</button>`:''}</span></label><div style="width:84px"><label for="d_${r.k}" style="font-size:12px">Day</label><input id="d_${r.k}" type="number" min="0" max="90" value="${r.day}" data-day="${r.k}"></div></div>`).join('')}</div>
   <div class="sec"><h3>Preview</h3><div id="cpPrev"></div></div>
@@ -352,7 +350,9 @@ async function openCampaign(fid,cid){
   const cur=()=>({key:$('cpPitch').value,subject:$('cpSub').value.trim(),long:$('cpLong').value.trim(),short:$('cpShort').value.trim()});
   const prev=()=>{const t=texts(f,c,dls,cur());$('cpPrev').innerHTML=[['Email',`<b>${esc(t.email.subject)}</b>\n\n${esc(t.email.body)}`],['LinkedIn note',esc(t.li_note)],['WhatsApp',esc(t.wa)]].map(([h,b])=>`<details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:600">${h}</summary><div style="white-space:pre-wrap;font-size:13.5px;background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:10px;margin-top:6px">${b}</div></details>`).join('')};
   prev();['cpSub','cpLong','cpShort'].forEach(x=>$(x).oninput=prev);
-  $('cpPitch').onchange=()=>{const k=$('cpPitch').value,s=k==='custom'?JSON.parse(localStorage.getItem('pitchCustom')||'null')||PITCHES.custom:PITCHES[k];$('cpSub').value=s.subject;$('cpLong').value=s.long;$('cpShort').value=s.short;prev()};
+  const keepable=()=>$('cpKeep').classList.toggle('hide',$('cpPitch').value==='custom');keepable();
+  $('cpKeep').onclick=async()=>{const k=$('cpPitch').value,{subject,long,short}=cur();if(!long||!short)return toast('Describe the deal first');const pitch={name:PITCHES[k].name,subject,long,short};const {error}=await sb.from('products').update({pitch}).eq('id',+k.slice(4));if(error)return fail(error);PITCHES[k]=pitch;toast('Saved for the team')};
+  $('cpPitch').onchange=()=>{keepable();const k=$('cpPitch').value,s=k==='custom'?JSON.parse(localStorage.getItem('pitchCustom')||'null')||PITCHES.custom:PITCHES[k];$('cpSub').value=s.subject;$('cpLong').value=s.long;$('cpShort').value=s.short;prev()};
   if($('cpWho'))$('cpWho').onchange=()=>openCampaign(fid,$('cpWho').value);
   if($('cpFind'))$('cpFind').onclick=async()=>{const b=$('cpFind');b.disabled=true;b.textContent='Looking…';const {data,error}=await sb.functions.invoke('find-people',{body:{firm_id:fid}});if(error||data?.error){b.disabled=false;b.textContent='Find decision-makers';return toast(data?.error||'Find people is not available right now.')}toast(data.added?`${data.added} people added`:'No new people found');openCampaign(fid)};
   $('cpBox').querySelectorAll('[data-cpreveal]').forEach(b=>b.onclick=async()=>{const what=b.dataset.cpreveal,go=async()=>{b.disabled=true;b.textContent='Looking…';const {data,error}=await sb.functions.invoke('reveal-contact',{body:{contact_id:+b.dataset.rid,what}});
