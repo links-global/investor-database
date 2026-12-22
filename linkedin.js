@@ -12,7 +12,7 @@ const open=s=>!s.done&&!s.skip,step=(c,k)=>c.steps.find(s=>s.k===k);
 let camps=[],now=[],msgs=[],waiting=[],sent=0,cur=null,texted={};
 
 const load=guard(async()=>{const me=b.me().email;
-  camps=ok(await sb.from('campaigns').select('id,firm_id,contact_id,pitch,steps,status,created_at,firms(id,name,asset_classes),contacts(id,name,title,linkedin,do_not_contact)').eq('created_by',me).neq('status','stopped').order('id').limit(1000)).filter(c=>c.contacts&&c.steps.some(s=>KINDS.includes(s.k)));
+  camps=ok(await sb.from('campaigns').select('id,firm_id,contact_id,pitch,steps,status,created_at,firms(id,name,asset_classes),contacts(id,name,title,linkedin,do_not_contact)').eq('created_by',me).neq('status','stopped').order('id',{ascending:false}).limit(1000)).reverse().filter(c=>c.contacts&&c.steps.some(s=>KINDS.includes(s.k)));
   const live=camps.filter(c=>c.status==='active'&&!c.contacts.do_not_contact),ids=live.map(c=>c.contact_id),known=new Set();
   for(let i=0;i<ids.length;i+=150)ok(await sb.from('connections').select('contact_id').eq('owner',me).neq('source','gmail').in('contact_id',ids.slice(i,i+150))).forEach(k=>known.add(k.contact_id));
   const due=k=>c=>{const s=step(c,k);return s&&open(s)&&s.due<=today()};

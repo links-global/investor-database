@@ -18,7 +18,7 @@ const D={
  raises:async()=>ok(await sb.from('products').select('id,name,brand').order('id')),
  raiseFirms:async p=>ok(await sb.from('raise_firms').select(RAISE+',firms(name)').eq('product_id',p).order('stage_since').limit(1000)).map(r=>({...r,firm:r.firms?.name||''})),
  async addRaise(ids,p,stage){ok(await sb.from('raise_firms').upsert(ids.map(f=>({product_id:p,firm_id:f,stage})),{onConflict:'product_id,firm_id',ignoreDuplicates:true}))},
- async setRaise(id,u){ok(await sb.from('raise_firms').update(u).eq('id',id))},async delRaise(id){ok(await sb.from('raise_firms').delete().eq('id',id))},
+ async setRaise(id,u){if(u.stage&&u.stage!=='Passed')u={...u,lost_reason:null};ok(await sb.from('raise_firms').update(u).eq('id',id))},async delRaise(id){ok(await sb.from('raise_firms').delete().eq('id',id))},
  introFirms:async()=>ok(await sb.from('introducer_firms').select('id,firm_id,stage,owner,note,stage_since,firms(name)').order('stage_since').limit(1000)).map(r=>({...r,firm:r.firms?.name||''})),
  async addIntro(ids){ok(await sb.from('introducer_firms').upsert(ids.map(f=>({firm_id:f})),{onConflict:'firm_id',ignoreDuplicates:true}))},
  async setIntro(id,u){ok(await sb.from('introducer_firms').update(u).eq('id',id))},
