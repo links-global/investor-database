@@ -23,9 +23,9 @@ nav.side{overflow-y:auto}
 .feed .row{align-items:flex-start;padding:11px 16px;font-size:14px}.feed time{display:block;font-size:12.5px;color:var(--ink2)}
 .segs{display:inline-flex;max-width:100%;overflow-x:auto;background:#e8edf3;border-radius:10px;padding:3px}.segs button{white-space:nowrap;border:0;background:none;padding:7px 14px;border-radius:8px;font-weight:600;font-size:14px;color:var(--ink2)}.segs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,27,45,.15)}
 .rboard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(166px,1fr);gap:10px;overflow-x:auto;padding-bottom:12px;align-items:start}
-.rcol{background:#e9eef4;border-radius:12px;padding:10px;min-height:340px}.rcol.over{outline:2px dashed var(--acc);outline-offset:-2px}
+.rcol{background:#e9eef4;border-radius:12px;padding:8px;min-height:340px}.rcol.over{outline:2px dashed var(--acc);outline-offset:-2px}
 .rcol h3{font-size:14px;display:flex;justify-content:space-between;margin:2px 4px 10px}
-.rcard{background:#fff;border-radius:10px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(15,27,45,.12);cursor:grab}
+.rcard{background:#fff;border-radius:10px;padding:11px 10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(15,27,45,.12);cursor:grab}
 .rcard b{display:block;font-size:14.5px}.rcard p{margin:4px 0 0;font-size:13px;color:var(--ink2)}
 .rcard footer{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12.5px;color:var(--ink2)}.rcard select{width:74px;font-size:13px;font-weight:600;padding:4px 6px;margin-left:auto}
 .rcard .amt{display:block;font-size:18px;margin-top:3px}.rcard .pill{margin-top:8px;display:inline-block}.warnp{background:#fff4ea;color:#8a3d0f}
@@ -60,3 +60,4 @@ nav.side{overflow-y:auto}
 #modal .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){#modal .two{grid-template-columns:1fr}}
 @media(max-width:600px){.rboard{grid-auto-columns:78vw;scroll-snap-type:x proximity}.rcol{scroll-snap-align:start}.stack-t td[data-l]{display:flex;justify-content:space-between;gap:12px;align-items:center}.stack-t td[data-l]:empty{display:none}.stack-t td[data-l]::before{content:attr(data-l);color:var(--ink2)}.stack-t td .meter{display:none}}
 .rcard footer span{white-space:nowrap}.rcard select{appearance:none;width:52px;flex:none;text-align:center;background:#fff;cursor:pointer}.rcard .pill{font-size:12px;padding-inline:7px;margin-left:0}.rcol h3{gap:6px}
+.rcard .av{width:22px;height:22px}.rcard footer{gap:5px}
