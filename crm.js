@@ -24,7 +24,7 @@ const loadToday=guard(async()=>{T=await D.today(mine);drawToday()});
 const bestWay=m=>m.how==='Reply'?'they answer emails':m.has_phone?'try a call':m.has_linkedin?'try LinkedIn':'send an email';
 function drawToday(){const h=new Date().getHours(),me=b.myName(),cut=today();
   const tasks=[...T.tasks.map(t=>({...t,k:'task'})),...T.steps.map(s=>({...s,k:'step'}))].sort((x,y)=>x.due.localeCompare(y.due)),due=tasks.filter(t=>t.due<=cut),soon=tasks.filter(t=>t.due>cut).slice(0,8);
-  badge(T.missed.length+due.length+T.meet.past.length);
+  badge(T.missed.length+due.length+T.meet.past.length+T.meet.calls.length);
   $('tdH').textContent=`Good ${h<12?'morning':h<18?'afternoon':'evening'}${me?', '+me:''}`;
   $('tdP').textContent=[T.missed.length&&plural(T.missed.length,'investor')+' waiting to hear from you',due.length&&plural(due.length,'follow-up')+' due',T.quiet.length&&num(T.quiet.length)+' gone quiet'].filter(Boolean).join(', ')||'You\u2019re all caught up.';
   const acts=(x,i,set)=>`<div class="act"><button class="sbtn pri" data-mail="${x.contact_id}" data-reply="1">Email</button><button class="sbtn" data-remind="${set}:${i}">Remind me</button></div>`;

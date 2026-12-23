@@ -76,3 +76,6 @@ nav.side{overflow-y:auto}
 .mt .when{flex:none;width:92px}.mt .when b{display:block;font-size:15.5px;font-variant-numeric:tabular-nums}.mt .when span{font-size:13px;color:var(--ink2)}
 .bkd{border:0;padding:0;margin:0}.bkd legend{font-size:13.5px;font-weight:600;padding:0;margin-bottom:4px}.bkd>div{display:grid;grid-template-columns:minmax(0,1fr) 126px 126px;gap:6px;align-items:center;margin-bottom:4px}.bkd input[type=time]{padding:6px 8px;min-height:38px}
 @media(max-width:600px){.mt{flex-wrap:wrap}.mt .act{width:100%;flex-wrap:wrap}}
+/* Call notes */
+.callnotes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14.5px;line-height:1.5;margin-bottom:6px}
+.plainset{border:0;padding:0;margin:0;min-width:0}.plainset legend{font-weight:600;padding:0;margin-bottom:4px}.steps{margin:0;padding-left:20px;line-height:1.7}
