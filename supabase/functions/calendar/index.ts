@@ -14,6 +14,8 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, EMAIL = /^[^\s@<>,;:
 class Oops extends Error { constructor(m: string, public link = "", public reconnect = false) { super(m); } }
 // Google is connected once for email and calendar together. The gmail function receives the answer and stores it.
 const SCOPE = "openid email https://www.googleapis.com/auth/gmail.metadata https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/calendar.events.owned";
+// Somebody who lets the app show replies from people in their outreach has gmail.readonly in place of gmail.metadata, and keeps it when they reconnect.
+const scopes = (a: any, read: unknown) => read === true || String(a?.scopes ?? "").includes("gmail.readonly") ? SCOPE.replace("gmail.metadata", "gmail.readonly") : SCOPE;
 const canMeet = (a: any) => String(a?.scopes ?? "").includes("calendar.events");
 
 // Same encryption as the gmail function, which stores the connection.
@@ -195,7 +197,7 @@ serve(async (req) => {
     if (b.action === "start") {
       const { data: s, error } = await sb.from("gmail_states").insert({ owner: email }).select("state").single();
       if (error || !env("GOOGLE_CLIENT_ID")) return reply({ error: "Couldn't start the Google connection." });
-      return reply({ url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env("GOOGLE_CLIENT_ID"), redirect_uri: env("SUPABASE_URL") + "/functions/v1/gmail", response_type: "code", scope: SCOPE, access_type: "offline", prompt: "consent", login_hint: email, state: s.state }) });
+      return reply({ url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env("GOOGLE_CLIENT_ID"), redirect_uri: env("SUPABASE_URL") + "/functions/v1/gmail", response_type: "code", scope: scopes(acc, b.read), access_type: "offline", prompt: "consent", login_hint: email, state: s.state }) });
     }
     if (!acc) return reply({ error: "Connect Google first.", reconnect: true });
     if (b.action === "sync") return reply(canMeet(acc) ? await sync(acc) : { error: "Reconnect Google so the app can use your calendar.", reconnect: true });

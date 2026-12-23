@@ -91,4 +91,4 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-mtdone],[d
   if(d.mtset)return settings();if(d.mtcopy)return b.copy(url(page.slug),'Booking link copied');if(d.mtscope){mine=d.mtscope==='mine';return load()}
   if(d.mtbook)return book(+d.mtbook,+d.cid||null);if(d.mtsync){x.disabled=true;return cal({action:'sync'}).then(r=>{if(r.error)toast(r.error);load()})}
   for(const k in H)if(d[k])return H[k](seen.get(+d[k]))});
-return {load,upcoming:load2,todayHtml,firmHtml,bookingLink,connect:()=>cal({action:'start'}),sync:()=>cal({action:'sync'})}};
+return {load,upcoming:load2,todayHtml,firmHtml,bookingLink,connect:o=>cal({action:'start',...o}),sync:()=>cal({action:'sync'})}};

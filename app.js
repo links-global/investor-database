@@ -432,7 +432,7 @@ $('gmSync').onclick=async()=>{const b=$('gmSync');b.disabled=true;let n=0,r=0,d;
   b.disabled=false;await loadGmail();if(d.error)$('gmMsg').textContent=d.error;else toast(`${num(n)} emails and ${num(r)} replies added`)};
 $('gmOff').onclick=()=>ask('Disconnect Gmail','<p>New emails will stop being added. The contact history already saved stays for the team.</p>','Disconnect',async()=>{await gm('disconnect');loadGmail()});
 function gmailReturn(){const r=new URLSearchParams(location.search).get('gmail');if(!r)return;history.replaceState(null,'',location.pathname+location.hash);
-  toast(({connected:'Google connected',cancelled:'Google was not connected',expired:'That link expired. Please try again.',wrongaccount:'Please choose the same Google account you use here',noscope:'Please tick the Gmail permission and try again'})[r]||'Gmail could not be connected');if(r==='connected'){$('gmSync').click();meet.sync()}}
+  toast(({connected:'Google connected',cancelled:'Google was not connected',expired:'That link expired. Please try again.',wrongaccount:'Please choose the same Google account you use here',noscope:'Please tick every box Google shows and try again',shared:'The shared mailbox is connected',wrongshared:'That wasn\u2019t the shared mailbox. If it has no sign-in of its own, choose the other option'})[r]||'Gmail could not be connected');if(r==='connected'){$('gmSync').click();meet.sync()}}
 
 /* ---------- who funded them ---------- */
 $('bkForm').onsubmit=async e=>{e.preventDefault();const n=$('bkName').value.trim(),q=n.replace(/[%_\\]/g,' ');const {data,error}=await sb.from('deals').select('*,firms(id,name,firm_type,country)').ilike('counterparty',`%${q}%`).order('year',{ascending:false,nullsFirst:false}).limit(50);if(error)return fail(error);
