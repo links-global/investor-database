@@ -1,6 +1,7 @@
 /* Today, Pipeline, Emails, Documents, Team, the email composer and quick search. Colours come from index.html. */
 nav.side .grp{font-size:12.5px;color:#7f93ad;margin:14px 12px 4px}
 nav.side .find{display:flex;align-items:center;gap:10px;background:var(--side2);border:1px solid #243755;color:#c6d3e3;border-radius:9px;padding:9px 12px;margin-bottom:10px;text-align:left}
+nav.side .send{gap:8px;padding:9px 10px;font-size:14.5px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;white-space:nowrap}.sgp{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 6px;font:inherit;color:inherit;cursor:pointer}.sgp span{display:block;color:var(--ink2);font-size:14px;overflow-wrap:anywhere}.sgp:hover,.sgp:focus-visible{background:#f3f6fa}.sgp:disabled{opacity:.6;cursor:default}.sgn{display:grid;gap:12px;margin-top:4px}
 nav.side .find kbd{margin-left:auto;font:500 12px Inter,sans-serif;color:#7f93ad}
 nav.side .cnt{margin-left:auto;background:var(--acc);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px}
 nav.side{overflow-y:auto}

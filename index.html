@@ -39,7 +39,7 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 .existing{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(200,60,40,.08);border-left:3px solid #c0392b;font-size:14px}.existing a{color:#c0392b}
 .unproven{margin-top:18px;padding:10px 12px;border:1px dashed rgba(127,127,127,.4);border-radius:8px}.unproven summary{cursor:pointer;font-weight:600}
 </style>
-<link rel="stylesheet" href="crm.css?v=12">
+<link rel="stylesheet" href="crm.css?v=13">
 </head>
 <body>
 
@@ -107,6 +107,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
   <nav class="side" aria-label="Main">
     <div class="logo"><i>L</i>Capital Finder</div>
     <button class="find" data-find="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search<kbd>⌘K</kbd></button>
+    <button class="find send" data-sg="send:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4l6 6L9 21H3v-6zM12 6l6 6"/></svg>Send self-certification</button>
     <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Today<span class="cnt hide" id="tdCount"></span></a>
     <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
     <a href="#investments" data-v="investments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg>Investments</a>
@@ -396,7 +397,7 @@ td .sub{font-size:13px;color:var(--mute)}
 <script src="sequences.js?v=1"></script>
 <script src="outreach.js?v=3"></script>
 <script src="signdoc.js?v=1"></script>
-<script src="signing.js?v=1"></script>
+<script src="signing.js?v=2"></script>
 <script src="agreements.js?v=3"></script>
 <script src="rooms.js?v=2"></script>
 <script src="evidence.js?v=2"></script>
@@ -410,6 +411,6 @@ td .sub{font-size:13px;color:var(--mute)}
 <script src="calls.js?v=1"></script>
 <script src="meetings.js?v=3"></script>
 <script src="linkedin.js?v=7"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
