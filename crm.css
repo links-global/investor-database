@@ -79,3 +79,5 @@ nav.side{overflow-y:auto}
 /* Call notes */
 .callnotes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14.5px;line-height:1.5;margin-bottom:6px}
 .plainset{border:0;padding:0;margin:0;min-width:0}.plainset legend{font-weight:600;padding:0;margin-bottom:4px}.steps{margin:0;padding-left:20px;line-height:1.7}
+/* Follow-up sequences */
+.sqstep{display:flex;gap:10px;align-items:flex-end;margin:12px 0;flex-wrap:wrap}.sqstep>b{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;margin-bottom:8px}.sqstep input{width:150px}.sqstep .g{flex:1;min-width:200px}.sqstep .sbtn{margin-bottom:4px}
