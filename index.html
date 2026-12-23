@@ -214,9 +214,11 @@ td .sub{font-size:13px;color:var(--mute)}
 </section>
 
 <section id="v-docs" class="view hide" data-crm>
-  <div class="top"><div><h1>Documents</h1><p>Send these from any email and see who reads them.</p></div><button class="btn" data-dclink="1">Add a video or web link</button></div>
-  <div class="dz"><button class="btn pri" data-dcadd="1">Add files</button><span class="muted" id="dcMsg" role="status">or drop them here. PDFs show page-by-page reading. Up to 50 MB each.</span><input id="dcFile" type="file" multiple class="hide" aria-label="Add files" accept=".pdf,.mp4,.webm,.mov,.m4v,.png,.jpg,.jpeg,.docx,.pptx,.xlsx"></div>
-  <div class="docs" id="dcList"></div>
+  <div class="top"><div><h1>Documents</h1><p>Files to send and track, and agreements from sent to signed.</p></div><div class="segs" role="group" aria-label="What to show"><button data-dctab="lib" class="on" aria-pressed="true">Library</button><button data-dctab="ag" aria-pressed="false">Agreements</button></div></div>
+  <div id="dcBox">
+  <div class="dz"><button class="btn pri" data-dcadd="1">Add files</button><button class="btn" data-dclink="1">Add a video or web link</button><span class="muted" id="dcMsg" role="status">or drop them here. PDFs show page-by-page reading. Up to 50 MB each.</span><input id="dcFile" type="file" multiple class="hide" aria-label="Add files" accept=".pdf,.mp4,.webm,.mov,.m4v,.png,.jpg,.jpeg,.docx,.pptx,.xlsx"></div>
+  <div class="docs" id="dcList"></div></div>
+  <div id="agBody" class="hide"></div>
 </section>
 
 <section id="v-team" class="view hide" data-crm>
@@ -386,16 +388,17 @@ td .sub{font-size:13px;color:var(--mute)}
 
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/papaparse-5.4.1.min.js"></script>
-<script src="crm-data.js?v=12"></script>
+<script src="crm-data.js?v=13"></script>
 <script src="sequences.js?v=1"></script>
 <script src="outreach.js?v=2"></script>
+<script src="agreements.js?v=1"></script>
 <script src="invest.js?v=3"></script>
-<script src="crm.js?v=12"></script>
-<script src="security.js?v=6"></script>
+<script src="crm.js?v=13"></script>
+<script src="security.js?v=7"></script>
 <script src="duplicates.js?v=2"></script>
 <script src="calls.js?v=1"></script>
 <script src="meetings.js?v=3"></script>
 <script src="linkedin.js?v=7"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
