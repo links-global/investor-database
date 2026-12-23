@@ -198,7 +198,8 @@ function morningText(l: any, today: string) {
     part("Meetings today", l.meetings.map((x: Row) => `${x.at} ${at(x)}`)),
     part("Waiting to hear from you", [...l.answers.map((x: Row) => `${at(x)}: replied to your outreach`), ...l.missed.map((x: Row) => `${at(x)}: ${x.kind === "reply" ? "replied" : `read ${x.what}`} on ${day(x.on)}`)]),
     part("Reminders due", l.reminders.map((x: Row) => `${x.title}${at(x) ? ` (${at(x)})` : ""}${x.due && x.due < today ? `, due ${day(x.due)}` : ""}`)),
-    part("Also on your list", [l.followups && many(l.followups, "follow-up") + " to approve", l.outreach && many(l.outreach, "outreach message") + " to send", l.linkedin && many(l.linkedin, "LinkedIn request") + " to send", l.agreements && many(l.agreements, "agreement") + " to chase", l.notes && many(l.notes, "meeting") + " without notes"].filter(Boolean) as string[]),
+    part("Also on your list", [l.followups && many(l.followups, "follow-up") + " to approve", l.outreach && many(l.outreach, "outreach message") + " to send", l.linkedin && many(l.linkedin, "LinkedIn request") + " to send", l.agreements && many(l.agreements, "agreement") + " to chase", typeof l.notes === "number" && l.notes && many(l.notes, "meeting") + " without notes"].filter(Boolean) as string[]),
+    part("Meetings that need notes. Open your list, then press Add notes or say it didn't happen", Array.isArray(l.notes) ? l.notes.map((x: Row) => `${at(x)}, ${day(x.on)}`) : []),
   ].filter((x) => x !== null);
 }
 async function morning(sb: any, acc: any): Promise<{ ok?: true; empty?: true; error?: string }> {
