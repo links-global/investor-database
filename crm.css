@@ -67,5 +67,8 @@ nav.side{overflow-y:auto}
 .qz .tk{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-weight:500}.qz .tk input{width:18px;height:18px;flex:none;margin:0}.qz small{color:var(--ink2)}
 #modal .panel{max-height:calc(100dvh - 32px);overflow:auto}
 .row.onraise{padding:12px 0;flex-wrap:wrap}.row.onraise .tx{flex:1 0 100%}
-.dpair{align-items:flex-start}.dside{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.dside .muted{font-size:13px}
-@media(max-width:600px){.dpair{flex-direction:column}.dpair .act{padding-left:0}}
+.dh{font-size:19px;margin:0 0 12px}.dwhy{margin:0;padding:12px 18px 0;color:var(--ink2)}
+.dtab{padding:8px 18px 0;overflow-wrap:anywhere}.dtab table{table-layout:fixed}.dtab tr,.dtab tr:hover{cursor:default;background:none}.dtab th,.dtab td{padding:8px 10px 8px 0;font-size:14.5px;vertical-align:top;white-space:normal;background:none}
+.dtab thead th{font-size:15.5px;color:var(--ink)}.dtab thead th span{display:block;font-size:13px;font-weight:400;color:var(--ink2)}.dtab thead td{width:130px}.dtab tbody th{font-size:13.5px;font-weight:500;border-bottom:1px solid #eef1f5}.dtab .eq td{color:var(--ink2)}
+.dend{padding:14px 18px 16px}.dend p{margin:0;font-size:14.5px}
+@media(max-width:600px){.dtab thead td{width:78px}.dtab th,.dtab td{font-size:13.5px}}

@@ -189,7 +189,7 @@ const bridge={day:()=>today(),$,esc,num,toast,fail,ask,who,dayOf,openFirm,openPe
 bridge.data=CRM_DATA(sb,bridge);const crm=CRM(bridge);
 const li=LINKEDIN(sb,{...bridge,safeUrl:u=>safeUrl(u),texts:(...a)=>texts(...a),pitchOf:c=>pitchOf(c),get pitches(){return PITCHES}});
 const sec=SECURITY(sb,{...bridge,say:(t,bad)=>lmsg(t,bad),retry:async()=>{const {data}=await sb.auth.getSession();show(data.session)}});
-const dup=DUPLICATES(sb,{...bridge,isAdmin:()=>sec.isAdmin()});
+const dup=DUPLICATES(sb,{...bridge,safeUrl:u=>safeUrl(u),isAdmin:()=>sec.isAdmin()});
 
 /* ---------- firm drawer ---------- */
 const arrStr=a=>(a||[]).join(', '),strArr=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
