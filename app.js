@@ -189,6 +189,7 @@ async function claim(id,firm,force=false){const {data,error}=await sb.rpc('claim
 /* ---------- CRM screens (crm.js) ---------- */
 const bridge={day:()=>today(),$,esc,num,toast,fail,ask,who,dayOf,openFirm,openPerson,findIntroducers:()=>{location.hash='introducers';toast('Tick the firms you want, then Add to introducer pipeline')},gmailUrl:(...a)=>gmailUrl(...a),opener:(...a)=>opener(...a),myName:()=>myName(),me:()=>me,base:location.href};
 bridge.data=CRM_DATA(sb,bridge);
+bridge.calls=CALLS(sb,{...bridge,safeUrl:u=>safeUrl(u),reload:f=>{if(!$('v-meetings').classList.contains('hide'))meet.load();crm.refresh(f)}});
 const meet=bridge.meet=MEETINGS(sb,{...bridge,safeUrl:u=>safeUrl(u),lint:t=>crm.lint(t),copy:(...a)=>crm.copy(...a),refresh:()=>crm.refresh()});const crm=CRM(bridge);
 const li=LINKEDIN(sb,{...bridge,safeUrl:u=>safeUrl(u),texts:(...a)=>texts(...a),pitchOf:c=>pitchOf(c),get pitches(){return PITCHES}});
 const sec=SECURITY(sb,{...bridge,say:(t,bad)=>lmsg(t,bad),retry:async()=>{const {data}=await sb.auth.getSession();show(data.session)}});
