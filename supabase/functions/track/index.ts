@@ -1,6 +1,7 @@
 // The only public part of the CRM. Serves the open-tracking image and the documents behind tracked links.
 //   GET  ?o=<email id>            1x1 image, records an open
 //   POST {k: token, quiet}        a document link: what it is and a short-lived address to load it from
+//   POST {r: token, quiet, ask}   an investor's data room: its documents, NDA state and milestones; ask records that they want the NDA
 //   POST {v: view, s, p, pct}     time spent, sent every few seconds while the document is on screen
 // Deployed with verify_jwt off because investors aren't signed in. Tokens are 128-bit random.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -32,10 +33,17 @@ serve(async (req) => {
     if (error) console.error(error.message);
     return reply({ ok: !error });
   }
+  if (/^[0-9a-f]{32}$/.test(b?.r ?? "")) {
+    const gone = () => reply({ error: "This data room isn't open to you any more. Please ask your contact at Links Global Partners." }, 404), oops = (m: string) => { console.error(m); return reply({ error: "This page couldn't be loaded. Please try again." }, 500); };
+    if (b.ask) { const { data, error } = await sb.rpc("room_ask", { p_token: b.r }); return error ? oops(error.message) : data ? reply({ ok: true }) : gone(); }
+    const { data, error } = await sb.rpc("room_open", { p_token: b.r, p_quiet: !!b.quiet });
+    return error ? oops(error.message) : data ? reply(data) : gone();
+  }
   if (!/^[0-9a-f]{32}$/.test(b?.k ?? "")) return reply({ error: "This link isn't valid." }, 404);
-  const { data: l } = await sb.from("doc_links").select("token,revoked,crm_docs(title,kind,path,mime,url,allow_download,archived)").eq("token", b.k).maybeSingle();
+  const { data: l } = await sb.from("doc_links").select("token,revoked,room,crm_docs(title,kind,path,mime,url,allow_download,archived)").eq("token", b.k).maybeSingle();
   const d: any = l?.crm_docs;
   if (!d || l!.revoked || d.archived) return reply({ error: "This link is no longer available. Please ask your contact at Links Global Partners for a new one." }, 404);
+  if (l!.room) { const { data: ok, error } = await sb.rpc("room_doc_ok", { p_token: b.k }); if (error) console.error(error.message); if (!ok) return reply({ error: "This document isn't open to you any more. Please go back to the data room, or ask your contact at Links Global Partners." }, 404); }
   let url = d.url, download = null;
   if (d.path) {
     const { data: s, error } = await sb.storage.from("docs").createSignedUrl(d.path, 7200);

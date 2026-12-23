@@ -62,5 +62,5 @@ const H={add:id=>form(+id),edit:id=>form(find(id).firm_id,find(id)),renew:id=>fo
  file:guard(async id=>{const a=find(id),ext=a.path.split('.').pop(),r=ok(await sb.storage.from('docs').createSignedUrl(a.path,60,{download:`${a.firms?.name||''} ${name(a)}.${ext}`.replace(/[^\w .-]/g,' ').trim()}));location.href=r.signedUrl})};
 document.addEventListener('click',e=>{const x=e.target.closest('[data-ag]');if(x){e.stopPropagation();const [k,v]=x.dataset.ag.split(':');return H[k](v)}
  const s=e.target.closest('[data-agshow]');if(s){show=s.dataset.agshow;return draw()}
- const t=e.target.closest('[data-dctab]');if(t){const on=t.dataset.dctab==='ag';document.querySelectorAll('[data-dctab]').forEach(y=>{y.classList.toggle('on',y===t);y.setAttribute('aria-pressed',y===t)});$('dcBox').classList.toggle('hide',on);$('agBody').classList.toggle('hide',!on);if(on)load()}});
+ const t=e.target.closest('[data-dctab]');if(t){const on=t.dataset.dctab==='ag';document.querySelectorAll('[data-dctab]').forEach(y=>{y.classList.toggle('on',y===t);y.setAttribute('aria-pressed',y===t)});$('dcBox').classList.toggle('hide',t.dataset.dctab!=='lib');$('agBody').classList.toggle('hide',!on);if(on)load()}});
 return {waiting,todayHtml,firmHtml,load:()=>{if(!$('agBody').classList.contains('hide'))load()}}};
