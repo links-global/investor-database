@@ -72,3 +72,7 @@ nav.side{overflow-y:auto}
 .dtab thead th{font-size:15.5px;color:var(--ink)}.dtab thead th span{display:block;font-size:13px;font-weight:400;color:var(--ink2)}.dtab thead td{width:130px}.dtab tbody th{font-size:13.5px;font-weight:500;border-bottom:1px solid #eef1f5}.dtab .eq td{color:var(--ink2)}
 .dend{padding:14px 18px 16px}.dend p{margin:0;font-size:14.5px}
 @media(max-width:600px){.dtab thead td{width:78px}.dtab th,.dtab td{font-size:13.5px}}
+
+.mt .when{flex:none;width:92px}.mt .when b{display:block;font-size:15.5px;font-variant-numeric:tabular-nums}.mt .when span{font-size:13px;color:var(--ink2)}
+.bkd{border:0;padding:0;margin:0}.bkd legend{font-size:13.5px;font-weight:600;padding:0;margin-bottom:4px}.bkd>div{display:grid;grid-template-columns:minmax(0,1fr) 126px 126px;gap:6px;align-items:center;margin-bottom:4px}.bkd input[type=time]{padding:6px 8px;min-height:38px}
+@media(max-width:600px){.mt{flex-wrap:wrap}.mt .act{width:100%;flex-wrap:wrap}}

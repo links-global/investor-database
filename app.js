@@ -44,13 +44,13 @@ async function show(s){const n=++turn,same=s&&me&&s.user.id===me.id&&!$('app').c
   if(ok){$('whoami').textContent=me.email;if(!booted){booted=true;boot()}}}
 
 /* ---------- routing ---------- */
-const views=['today','linkedin','security','emails','docs','team','firms','match','people','warm','backers','lists','pipeline','deals','import','duplicates'];
+const views=['today','linkedin','security','emails','docs','team','firms','match','people','warm','backers','lists','pipeline','deals','import','duplicates','meetings'];
 function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),intro=h==='introducers',v=intro?'firms':views.includes(h)?h:'today';
   if(v==='firms'){const st=FIND.firms.state,k=String(st.kinds||'');if(intro&&k!=='Introducer'){FIND.firms.state={kinds:['Introducer']};$('firms-q').value='';buildFilters('firms')}else if(!intro&&k==='Introducer'){delete st.kinds;buildFilters('firms')}
     $('firmsH').textContent=intro?'Introducers':'Firms';$('raiseSel').textContent=intro?'Add to introducer pipeline':'Add to raise';$('regTabs').classList.toggle('hide',!intro);regTabs();$('firmsP').textContent=intro?'Wealth managers, IFAs, placement agents and introducers who can bring their clients to our deals. They are kept out of deal matching.':'Search family offices, private equity, lenders and real estate investors worldwide.'}
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===(intro?'introducers':v)));
-  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:()=>{loadBoard();crm.load('pipeline')},deals:loadDeals,security:()=>sec.load(),linkedin:()=>li.load(),duplicates:()=>dup.load()})[v]?.();if(crm.views.includes(v))crm.load(v);else crm.badge()}
+  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:()=>{loadBoard();crm.load('pipeline')},deals:loadDeals,security:()=>sec.load(),linkedin:()=>li.load(),duplicates:()=>dup.load(),meetings:()=>meet.load()})[v]?.();if(crm.views.includes(v))crm.load(v);else crm.badge()}
 addEventListener('hashchange',route);
 
 async function boot(){
@@ -186,7 +186,8 @@ async function claim(id,firm,force=false){const {data,error}=await sb.rpc('claim
 
 /* ---------- CRM screens (crm.js) ---------- */
 const bridge={day:()=>today(),$,esc,num,toast,fail,ask,who,dayOf,openFirm,openPerson,findIntroducers:()=>{location.hash='introducers';toast('Tick the firms you want, then Add to introducer pipeline')},gmailUrl:(...a)=>gmailUrl(...a),opener:(...a)=>opener(...a),myName:()=>myName(),me:()=>me,base:location.href};
-bridge.data=CRM_DATA(sb,bridge);const crm=CRM(bridge);
+bridge.data=CRM_DATA(sb,bridge);
+const meet=bridge.meet=MEETINGS(sb,{...bridge,safeUrl:u=>safeUrl(u),lint:t=>crm.lint(t),copy:(...a)=>crm.copy(...a),refresh:()=>crm.refresh()});const crm=CRM(bridge);
 const li=LINKEDIN(sb,{...bridge,safeUrl:u=>safeUrl(u),texts:(...a)=>texts(...a),pitchOf:c=>pitchOf(c),get pitches(){return PITCHES}});
 const sec=SECURITY(sb,{...bridge,say:(t,bad)=>lmsg(t,bad),retry:async()=>{const {data}=await sb.auth.getSession();show(data.session)}});
 const dup=DUPLICATES(sb,{...bridge,safeUrl:u=>safeUrl(u),isAdmin:()=>sec.isAdmin()});
@@ -418,13 +419,13 @@ $('warmFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('warmR
 const gm=async a=>{const {data,error}=await sb.functions.invoke('gmail',{body:{action:a}});return error?{error:'Gmail is not available right now.'}:data};
 async function loadGmail(){const d=await gm('status'),on=!!d.connected;$('gmGo').disabled=!d.ready;$('gmGo').classList.toggle('hide',on&&!d.error);$('gmGo').textContent=on?'Connect again':'Connect Gmail';$('gmSync').classList.toggle('hide',!on);$('gmOff').classList.toggle('hide',!on);
   $('gmMsg').textContent=on?(d.error||(d.reading?`Reading your past emails: ${num(d.reading)} so far. This carries on by itself, even if you close the page.`:d.last_sync?'Connected. Last checked '+new Date(d.last_sync).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Connected. Not checked yet.')):d.ready?'':d.error||'Waiting for the one-time Google setup.'}
-$('gmGo').onclick=async()=>{$('gmGo').disabled=true;const d=await gm('start');if(d.url)location.href=d.url;else{$('gmGo').disabled=false;$('gmMsg').textContent=d.error}};
+$('gmGo').onclick=async()=>{$('gmGo').disabled=true;const d=await meet.connect();if(d.url)location.href=d.url;else{$('gmGo').disabled=false;$('gmMsg').textContent=d.error}};
 $('gmSync').onclick=async()=>{const b=$('gmSync');b.disabled=true;let n=0,r=0,d;$('gmMsg').textContent='Reading who you have emailed. The first time can take 15 minutes or more…';
   for(let i=0;i<40;i++){d=await gm('sync');if(d.error)break;n+=d.sent||0;r+=d.replies||0;if(!d.more)break;$('gmMsg').textContent=`Reading your past emails: ${num(d.read||0)} so far. This carries on by itself, even if you close the page.`;if(d.busy)await new Promise(z=>setTimeout(z,20000))}
   b.disabled=false;await loadGmail();if(d.error)$('gmMsg').textContent=d.error;else toast(`${num(n)} emails and ${num(r)} replies added`)};
 $('gmOff').onclick=()=>ask('Disconnect Gmail','<p>New emails will stop being added. The contact history already saved stays for the team.</p>','Disconnect',async()=>{await gm('disconnect');loadGmail()});
 function gmailReturn(){const r=new URLSearchParams(location.search).get('gmail');if(!r)return;history.replaceState(null,'',location.pathname+location.hash);
-  toast(({connected:'Gmail connected',cancelled:'Gmail was not connected',expired:'That link expired. Please try again.',wrongaccount:'Please choose the same Google account you use here',noscope:'Please tick the Gmail permission and try again'})[r]||'Gmail could not be connected');if(r==='connected')$('gmSync').click()}
+  toast(({connected:'Google connected',cancelled:'Google was not connected',expired:'That link expired. Please try again.',wrongaccount:'Please choose the same Google account you use here',noscope:'Please tick the Gmail permission and try again'})[r]||'Gmail could not be connected');if(r==='connected'){$('gmSync').click();meet.sync()}}
 
 /* ---------- who funded them ---------- */
 $('bkForm').onsubmit=async e=>{e.preventDefault();const n=$('bkName').value.trim(),q=n.replace(/[%_\\]/g,' ');const {data,error}=await sb.from('deals').select('*,firms(id,name,firm_type,country)').ilike('counterparty',`%${q}%`).order('year',{ascending:false,nullsFirst:false}).limit(50);if(error)return fail(error);
