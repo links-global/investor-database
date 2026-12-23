@@ -12,6 +12,9 @@ Deno.serve(async (req) => {
   const { data: u } = await sb.auth.getUser((req.headers.get("Authorization") || "").replace(/^Bearer /i, ""));
   const user = u?.user;
   if (!user?.email_confirmed_at || !user.email?.toLowerCase().endsWith("@linksglobalpartners.com")) return reply({ error: "Please sign in again." }, 401);
+  // The database decides who is in: this also covers access that was switched off and a missing two-step code.
+  const { data: team } = await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization")! } } }).rpc("is_team");
+  if (team !== true) return reply({ error: "Please sign in again." }, 401);
   const key = Deno.env.get("LUSHA_API_KEY");
   if (!key) return reply({ error: "Find people isn't switched on yet: it needs the Lusha API key." }, 200);
   const { firm_id } = await req.json().catch(() => ({}));
