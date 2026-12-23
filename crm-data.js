@@ -9,10 +9,10 @@ const queued=p=>p.steps.every(s=>/^li_/.test(s.k));
 const TASK='id,firm_id,contact_id,title,due,owner,firms(name),contacts(name)',flat=t=>({...t,firm:t.firms?.name,person:t.contacts?.name});
 const D={
  async today(mine){const me=b.me().email;let q=sb.from('tasks').select(TASK).is('done_at',null).order('due').limit(300),c=sb.from('campaigns').select('id,firm_id,contact_id,steps,created_by,firms(name),contacts(name)').eq('status','active').limit(500);if(mine){q=q.eq('owner',me);c=c.eq('created_by',me)}
-  const [t,cs,missed0,quiet0,feed,warm0,meet]=await Promise.all([q.then(ok),c.then(ok),rpc('crm_missed'),rpc('crm_quiet',{p_days:7}),rpc('crm_feed',{p_limit:25}),rpc('crm_nurture',{p_days:30}),b.meet.upcoming(mine)]);
+  const [t,cs,missed0,quiet0,feed,warm0,meet,seq]=await Promise.all([q.then(ok),c.then(ok),rpc('crm_missed'),rpc('crm_quiet',{p_days:7}),rpc('crm_feed',{p_limit:25}),rpc('crm_nurture',{p_days:30}),b.meet.upcoming(mine),b.seq.waiting(mine)]);
   // Nobody with a meeting in the diary needs chasing.
   const [missed,quiet,warm]=[missed0,quiet0,warm0].map(l=>l.filter(m=>!meet.firms.has(m.firm_id)));meet.mine=mine;
-  return {meet,tasks:t.map(flat),linkedin:cs.filter(queued).filter(p=>p.steps.some(s=>s.k==='li_connect'&&!s.done&&!s.skip&&s.due<=b.day())).length,steps:cs.filter(p=>!queued(p)).flatMap(p=>p.steps.filter(s=>!s.done&&!s.skip).slice(0,1).map(s=>({title:s.label,due:s.due,ch:s.ch,firm_id:p.firm_id,contact_id:p.contact_id,owner:p.created_by,firm:p.firms?.name,person:p.contacts?.name}))),missed:mine?missed.filter(m=>m.owner===me):missed,quiet,feed,warm:mine?warm.filter(m=>m.owner===me):warm}},
+  return {meet,seq,tasks:t.map(flat),linkedin:cs.filter(queued).filter(p=>p.steps.some(s=>s.k==='li_connect'&&!s.done&&!s.skip&&s.due<=b.day())).length,steps:cs.filter(p=>!queued(p)).flatMap(p=>p.steps.filter(s=>!s.done&&!s.skip).slice(0,1).map(s=>({title:s.label,due:s.due,ch:s.ch,firm_id:p.firm_id,contact_id:p.contact_id,owner:p.created_by,firm:p.firms?.name,person:p.contacts?.name}))),missed:mine?missed.filter(m=>m.owner===me):missed,quiet,feed,warm:mine?warm.filter(m=>m.owner===me):warm}},
  missed:()=>rpc('crm_missed'),team:async d=>{const [r,x]=await Promise.all([rpc('crm_team_report',{p_days:d}),rpc('crm_team_pace',{p_days:d})]);return r.map(m=>({...m,...x.find(y=>y.owner===m.owner)}))},
  async setTarget(owner,n){n?ok(await sb.from('team_targets').upsert({owner,weekly_people:n,set_by:b.me().email,updated_at:new Date().toISOString()})):ok(await sb.from('team_targets').delete().eq('owner',owner))},people:()=>rpc('crm_team'),
  async addTask(t){ok(await sb.from('tasks').insert({title:t.title,due:t.due,firm_id:t.firm_id||null,contact_id:t.contact_id||null,...(t.owner?{owner:t.owner}:{}),...(t.done_at?{done_at:t.done_at}:{})}))},
@@ -35,7 +35,7 @@ const D={
   return ids.map(i=>cs.find(c=>c.id===i)).filter(Boolean).map(c=>{const o=out.filter(x=>x.contact_id===c.id),l=o.find(x=>!['Reply','Claimed'].includes(x.channel)&&x.by_email!==b.me().email&&new Date(x.happened_on)>Date.now()-90*864e5);return {...c,firm:c.firms||{},deals:deals.filter(d=>d.firm_id===c.firm_id),replied:o.some(x=>['Reply','Call','Meeting'].includes(x.channel)),emailed:o.some(x=>x.source==='gmail'&&x.by_email===b.me().email),by:l?.by_email,on:l?.happened_on}})},
  settings:async()=>ok(await sb.from('mail_settings').select('*').eq('owner',b.me().email).maybeSingle())||{},
  async saveSettings(u){ok(await sb.from('mail_settings').upsert({owner:b.me().email,...u}))},
- gmail:()=>gm({action:'status'}),connect:()=>b.meet.connect(),draft:d=>gm({action:'draft',...d}),
+ gmail:()=>gm({action:'status'}),checkMail:()=>gm({action:'sync'}),connect:()=>b.meet.connect(),draft:d=>gm({action:'draft',...d}),
  // The email's own record, plus a personal link for each document in it.
  async newEmail(e,docs){const {id}=ok(await sb.from('tracked_emails').insert(e).select('id').single());if(!docs.length)return {id,links:[]};
   const l=ok(await sb.from('doc_links').insert(docs.map(d=>({doc_id:d.id,firm_id:e.firm_id,contact_id:e.contact_id,email_id:id}))).select('token,doc_id'));return {id,links:docs.map(d=>({title:d.title,url:new URL('d?'+l.find(x=>x.doc_id===d.id).token,b.base).href}))}},
