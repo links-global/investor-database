@@ -223,8 +223,10 @@ td .sub{font-size:13px;color:var(--mute)}
 </section>
 
 <section id="v-team" class="view hide" data-crm>
-  <div class="top"><div><h1>Team</h1><p>What everyone has done, and anything that has slipped.</p></div><div class="segs" role="group" aria-label="Period"><button data-span="7" class="on" aria-pressed="true">7 days</button><button data-span="30" aria-pressed="false">30 days</button><button data-span="90" aria-pressed="false">90 days</button></div></div>
+  <div class="top"><div><h1>Team</h1><p>What everyone has done, and what it leads to.</p></div><div class="bar1" style="margin:0"><div class="segs" role="group" aria-label="What to show"><button data-tmtab="tm" class="on" aria-pressed="true">Activity</button><button data-tmtab="rs" aria-pressed="false">Results</button></div></div></div>
+  <div class="bar1" id="tmSpan" style="margin:0 0 16px"><div class="segs" role="group" aria-label="Period"><button data-span="7" class="on" aria-pressed="true">7 days</button><button data-span="30" aria-pressed="false">30 days</button><button data-span="90" aria-pressed="false">90 days</button></div></div>
   <div id="tmBody"></div>
+  <div id="rsBody" class="hide"></div>
 </section>
 
 <section id="v-firms" class="view hide">
@@ -395,13 +397,14 @@ td .sub{font-size:13px;color:var(--mute)}
 <script src="agreements.js?v=2"></script>
 <script src="rooms.js?v=1"></script>
 <script src="evidence.js?v=1"></script>
+<script src="results.js?v=1"></script>
 <script src="invest.js?v=3"></script>
-<script src="crm.js?v=15"></script>
+<script src="crm.js?v=16"></script>
 <script src="security.js?v=9"></script>
 <script src="duplicates.js?v=2"></script>
 <script src="calls.js?v=1"></script>
 <script src="meetings.js?v=3"></script>
 <script src="linkedin.js?v=7"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
