@@ -56,7 +56,7 @@ function route(){const h=location.hash.slice(1)==='contacts'?'people':location.h
 addEventListener('hashchange',route);
 
 async function boot(){
-  await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets(),loadPitches()]);buildFilters('firms');buildFilters('people');route();gmailReturn();}
+  await Promise.all([loadStats(),loadLists(),loadSaved(),loadAssets(),loadPitches()]);buildFilters('firms');buildFilters('people');route();gmailReturn();askBox.start();}
 
 async function loadStats(retry){const {data,error}=await sb.rpc('db_stats');if(error||!data){if(!retry){await new Promise(z=>setTimeout(z,1500));return loadStats(1)}return fail(error||{message:'Could not load the filter lists. Refresh to try again.'})}stats=data;
   $('stats').innerHTML=[['Firms',num(data.firms)],['Introducers',num(data.introducers||0)],['People',num(data.contacts)],['With email',num(data.with_email)],['Countries',num(data.countries)]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
@@ -194,6 +194,7 @@ bridge.calls=CALLS(sb,{...bridge,safeUrl:u=>safeUrl(u),reload:f=>{if(!$('v-meeti
 const meet=bridge.meet=MEETINGS(sb,{...bridge,safeUrl:u=>safeUrl(u),lint:t=>crm.lint(t),copy:(...a)=>crm.copy(...a),refresh:()=>crm.refresh()});bridge.seq=SEQUENCES(sb,{...bridge,compose:(...a)=>crm.compose(...a),checkMail:()=>bridge.data.checkMail(),reload:()=>crm.reload()});bridge.out=OUTREACH(sb,{...bridge,safeUrl:u=>safeUrl(u),isAdmin:()=>sec.isAdmin(),lint:t=>crm.lint(t),bookingLink:()=>meet.bookingLink(),checkMail:()=>bridge.data.checkMail(),compose:(...a)=>crm.compose(...a),reload:()=>crm.refresh()});bridge.sign=SIGNING(sb,{...bridge,isAdmin:()=>sec.isAdmin(),compose:(...a)=>crm.compose(...a),copy:(...a)=>crm.copy(...a)});bridge.agr=AGREEMENTS(sb,{...bridge,isAdmin:()=>sec.isAdmin(),compose:(...a)=>crm.compose(...a),reload:()=>crm.refresh()});bridge.rooms=ROOMS(sb,{...bridge,isAdmin:()=>sec.isAdmin(),compose:(...a)=>crm.compose(...a),copy:(...a)=>crm.copy(...a),reload:()=>crm.refresh()});bridge.ev=EVIDENCE(sb,{...bridge,isAdmin:()=>sec.isAdmin(),reload:()=>crm.reload()});bridge.res=RESULTS(sb,bridge);bridge.wa=WHATSAPP(sb,{...bridge,isAdmin:()=>sec.isAdmin(),lint:t=>crm.lint(t),reload:()=>crm.refresh()});bridge.morn=MORNING(sb,bridge);bridge.inv=INVEST(sb,{...bridge,isAdmin:()=>sec.isAdmin(),closeFirm:()=>$('drawer').classList.add('hide'),reload:()=>crm.reload()});const crm=CRM(bridge);
 const li=LINKEDIN(sb,{...bridge,safeUrl:u=>safeUrl(u),texts:(...a)=>texts(...a),pitchOf:c=>pitchOf(c),get pitches(){return PITCHES}});
 const sec=SECURITY(sb,{...bridge,say:(t,bad)=>lmsg(t,bad),retry:async()=>{const {data}=await sb.auth.getSession();show(data.session)}});
+const askBox=ASK(sb,{...bridge,isAdmin:()=>sec.isAdmin()});
 const dup=DUPLICATES(sb,{...bridge,safeUrl:u=>safeUrl(u),isAdmin:()=>sec.isAdmin()});
 
 /* ---------- firm drawer ---------- */

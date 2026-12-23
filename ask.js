@@ -1,0 +1,24 @@
+// Ask in plain English, at the top of Today. Claude reads the question and answers with a search; the search runs here, in the
+// database, as the person asking. The answer says how the question was read, so a wrong turn is easy to spot.
+window.ASK=(sb,b)=>{
+const {$,esc,num,toast,fail,who,dayOf}=b,KEYS='https://supabase.com/dashboard/project/mufmcxwekkpwwhbnlqgo/functions/secrets';
+const TRY=['Who haven\u2019t we spoken to since the first call?','Which firms are stuck at NDA for two weeks?','Who opened a document but hasn\u2019t replied?'];
+const HOW={email:'Emailed',reply:'They replied',call:'Call',meeting:'Meeting',linkedin:'LinkedIn message',whatsapp:'WhatsApp message'};
+const invoke=async body=>{const {data,error}=await sb.functions.invoke('ask',{body});if(error)throw new Error('That didn\u2019t work. Please try again.');return data};
+const byWho=e=>!e?'':who(e)==='You'?' by you':' by '+who(e);
+let shown=[],busy=false;
+function draw(on){const x=$('askBox');if(!x)return;if(!on){x.innerHTML=b.isAdmin()?`<section class="block"><div class="row"><div class="tx" style="cursor:default"><b>Ask questions in plain English</b><div>Add your Claude key to switch this on. Save it in Supabase under the name ANTHROPIC_API_KEY.</div></div><a class="sbtn" href="${KEYS}" target="_blank" rel="noopener">Add the key</a></div></section>`:'';return}
+ x.innerHTML=`<form id="askF" class="askf"><input id="askQ" type="search" maxlength="500" autocomplete="off" aria-label="Ask a question about your investors and introducers" placeholder="Ask a question, such as: who haven\u2019t we spoken to since the first call?"><button class="btn pri" id="askGo">Ask</button></form><div id="askOut" aria-live="polite"></div>`;
+ $('askF').onsubmit=e=>{e.preventDefault();run()};$('askQ').onfocus=()=>{if(!$('askOut').innerHTML)hints()}}
+const hints=()=>{$('askOut').innerHTML=`<div class="bar1 askt">${TRY.map((t,i)=>`<button type="button" class="sbtn" data-ask="${i}">${t}</button>`).join('')}</div>`};
+const row=(r,show)=>{if(show==='introduced')return `<div class="row"><div class="tx" data-firm="${r.firm_id}"><b>${esc(r.name)}</b>, brought by ${esc(r.firm)}<div>${[esc(r.stage),r.amount&&'£'+num(+r.amount),esc(r.raise||''),r.status==='Not confirmed'?'investor status not confirmed':esc(r.status)].filter(Boolean).join(' · ')}</div></div></div>`;
+ const st=[...(r.stages||[]).map(s=>`${esc(s.raise)}: ${esc(s.stage)}`),r.intro&&'Introducer: '+esc(r.intro)].filter(Boolean),last=r.last_on?`${HOW[r.last_what]} ${dayOf(r.last_on)}${r.last_what==='reply'?'':byWho(r.last_by)}`:'No contact yet';
+ return `<div class="row"><div class="tx" ${r.contact_id?`data-askp="${r.contact_id}"`:`data-firm="${r.firm_id}"`}><b>${esc(r.person||r.firm)}</b>${r.person?', '+esc(r.firm):r.country?', '+esc(r.country):''}<div>${[last,...st,r.dnc&&'<span class="late">Do not contact</span>'].filter(Boolean).join(' · ')}</div></div>${r.can_email&&!r.dnc?`<div class="act"><button class="sbtn" data-mail="${r.contact_id}">Email</button></div>`:''}</div>`};
+const say=t=>{$('askOut').innerHTML=`<section class="block"><div class="row"><div class="tx" style="cursor:default">${t}</div><button type="button" class="sbtn" data-ask="x">Close</button></div></section>`};
+async function run(){const q=$('askQ').value.trim();if(busy)return;if(q.length<3)return toast('Type a question first');busy=true;$('askGo').disabled=true;$('askOut').innerHTML='<p class="muted" style="margin:0 0 18px">Working it out\u2026</p>';
+ try{const a=await invoke({question:q});if(a.error||a.plan?.cannot)return say(esc(a.error||a.plan.cannot));
+  const {data,error}=await sb.rpc('ask_run',{p:a.plan});if(error)return say(error.code==='P0001'?esc(error.message)+'. Try asking it another way.':'That search didn\u2019t work. Try asking it another way.');
+  shown=data.rows;const n=data.total;$('askOut').innerHTML=`<section class="block"><header><h2>${n?num(n)+(n===1?' match':' matches'):'Nobody matches'}</h2><p>${esc(a.plan.looking_for||'')}</p><button type="button" class="sbtn n" data-ask="x">Close</button></header><div class="askl">${shown.map(r=>row(r,data.show)).join('')||'<div class="empty">If that isn\u2019t what you meant, try asking it another way.</div>'}</div>${n>shown.length?`<div class="empty">Showing the first ${num(shown.length)}.</div>`:''}</section>`;
+ }catch(e){$('askOut').innerHTML='';fail(e)}finally{busy=false;if($('askGo'))$('askGo').disabled=false}}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-askp]');if(p)return b.openPerson(+p.dataset.askp);const x=e.target.closest('[data-ask]');if(!x)return;if(x.dataset.ask==='x'){$('askOut').innerHTML='';$('askQ').value='';return}$('askQ').value=TRY[+x.dataset.ask];run()});
+return {start:()=>invoke({action:'status'}).then(r=>draw(r.on)).catch(e=>console.error(e.message))}};
