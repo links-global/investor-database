@@ -39,7 +39,7 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 .existing{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(200,60,40,.08);border-left:3px solid #c0392b;font-size:14px}.existing a{color:#c0392b}
 .unproven{margin-top:18px;padding:10px 12px;border:1px dashed rgba(127,127,127,.4);border-radius:8px}.unproven summary{cursor:pointer;font-weight:600}
 </style>
-<link rel="stylesheet" href="crm.css?v=9">
+<link rel="stylesheet" href="crm.css?v=10">
 </head>
 <body>
 
@@ -109,6 +109,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
     <button class="find" data-find="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search<kbd>⌘K</kbd></button>
     <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Today<span class="cnt hide" id="tdCount"></span></a>
     <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
+    <a href="#investments" data-v="investments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg>Investments</a>
     <a href="#emails" data-v="emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Emails</a>
     <a href="#linkedin" data-v="linkedin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13.5a3 3 0 0 1 5 0V17"/></svg>LinkedIn</a>
     <a href="#meetings" data-v="meetings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Meetings</a>
@@ -194,6 +195,11 @@ td .sub{font-size:13px;color:var(--mute)}
   <div class="top"><div><h1>LinkedIn</h1><p>Work through today’s requests and messages, one at a time.</p></div></div>
   <div class="stats" id="liStats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
   <div id="liNow" style="margin-bottom:18px"></div><div id="liRest"></div>
+</section>
+
+<section id="v-investments" class="view hide" data-crm>
+  <div class="top"><div><h1>Investments</h1><p>What has been paid in, what is maturing, and the commission on it. These are records only: Links never holds client money.</p></div><div class="segs" role="group" aria-label="What to show"><button data-ivtab="list" class="on" aria-pressed="true">Investments</button><button data-ivtab="people" aria-pressed="false">Introducers</button><button data-ivtab="rates" aria-pressed="false">Rates</button></div></div>
+  <div id="ivBody"><p class="muted">Loading…</p></div>
 </section>
 
 <section id="v-meetings" class="view hide" data-crm>
@@ -374,14 +380,15 @@ td .sub{font-size:13px;color:var(--mute)}
 
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/papaparse-5.4.1.min.js"></script>
-<script src="crm-data.js?v=10"></script>
+<script src="crm-data.js?v=11"></script>
 <script src="sequences.js?v=1"></script>
-<script src="crm.js?v=10"></script>
-<script src="security.js?v=4"></script>
+<script src="invest.js?v=1"></script>
+<script src="crm.js?v=11"></script>
+<script src="security.js?v=5"></script>
 <script src="duplicates.js?v=2"></script>
 <script src="calls.js?v=1"></script>
 <script src="meetings.js?v=3"></script>
 <script src="linkedin.js?v=6"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

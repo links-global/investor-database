@@ -46,13 +46,13 @@ async function show(s){const n=++turn,same=s&&me&&s.user.id===me.id&&!$('app').c
   if(ok){$('whoami').textContent=me.email;if(!booted){booted=true;boot()}}}
 
 /* ---------- routing ---------- */
-const views=['today','linkedin','security','emails','docs','team','firms','match','people','warm','backers','lists','pipeline','deals','import','duplicates','meetings'];
+const views=['today','linkedin','security','emails','docs','team','firms','match','people','warm','backers','lists','pipeline','deals','import','duplicates','meetings','investments'];
 function route(){const h=location.hash.slice(1)==='contacts'?'people':location.hash.slice(1),intro=h==='introducers',v=intro?'firms':views.includes(h)?h:'today';
   if(v==='firms'){const st=FIND.firms.state,k=String(st.kinds||'');if(intro&&k!=='Introducer'){FIND.firms.state={kinds:['Introducer']};$('firms-q').value='';buildFilters('firms')}else if(!intro&&k==='Introducer'){delete st.kinds;buildFilters('firms')}
     $('firmsH').textContent=intro?'Introducers':'Firms';$('raiseSel').textContent=intro?'Add to introducer pipeline':'Add to raise';$('regTabs').classList.toggle('hide',!intro);regTabs();$('firmsP').textContent=intro?'Wealth managers, IFAs, placement agents and introducers who can bring their clients to our deals. They are kept out of deal matching.':'Search family offices, private equity, lenders and real estate investors worldwide.'}
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===(intro?'introducers':v)));
-  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:()=>{loadBoard();crm.load('pipeline')},deals:loadDeals,security:()=>sec.load(),linkedin:()=>li.load(),duplicates:()=>dup.load(),meetings:()=>meet.load()})[v]?.();if(crm.views.includes(v))crm.load(v);else crm.badge()}
+  ({firms:loadFirms,people:loadPeople,lists:loadLists,backers:loadRequests,warm:loadGmail,pipeline:()=>{loadBoard();crm.load('pipeline')},deals:loadDeals,security:()=>sec.load(),linkedin:()=>li.load(),duplicates:()=>dup.load(),meetings:()=>meet.load(),investments:()=>bridge.inv.load()})[v]?.();if(crm.views.includes(v))crm.load(v);else crm.badge()}
 addEventListener('hashchange',route);
 
 async function boot(){
@@ -190,7 +190,7 @@ async function claim(id,firm,force=false){const {data,error}=await sb.rpc('claim
 const bridge={day:()=>today(),$,esc,num,toast,fail,ask,who,dayOf,openFirm,openPerson,findIntroducers:()=>{location.hash='introducers';toast('Tick the firms you want, then Add to introducer pipeline')},gmailUrl:(...a)=>gmailUrl(...a),opener:(...a)=>opener(...a),myName:()=>myName(),me:()=>me,base:location.href};
 bridge.data=CRM_DATA(sb,bridge);
 bridge.calls=CALLS(sb,{...bridge,safeUrl:u=>safeUrl(u),reload:f=>{if(!$('v-meetings').classList.contains('hide'))meet.load();crm.refresh(f)}});
-const meet=bridge.meet=MEETINGS(sb,{...bridge,safeUrl:u=>safeUrl(u),lint:t=>crm.lint(t),copy:(...a)=>crm.copy(...a),refresh:()=>crm.refresh()});bridge.seq=SEQUENCES(sb,{...bridge,compose:(...a)=>crm.compose(...a),checkMail:()=>bridge.data.checkMail(),reload:()=>crm.reload()});const crm=CRM(bridge);
+const meet=bridge.meet=MEETINGS(sb,{...bridge,safeUrl:u=>safeUrl(u),lint:t=>crm.lint(t),copy:(...a)=>crm.copy(...a),refresh:()=>crm.refresh()});bridge.seq=SEQUENCES(sb,{...bridge,compose:(...a)=>crm.compose(...a),checkMail:()=>bridge.data.checkMail(),reload:()=>crm.reload()});bridge.inv=INVEST(sb,{...bridge,isAdmin:()=>sec.isAdmin(),closeFirm:()=>$('drawer').classList.add('hide'),reload:()=>crm.reload()});const crm=CRM(bridge);
 const li=LINKEDIN(sb,{...bridge,safeUrl:u=>safeUrl(u),texts:(...a)=>texts(...a),pitchOf:c=>pitchOf(c),get pitches(){return PITCHES}});
 const sec=SECURITY(sb,{...bridge,say:(t,bad)=>lmsg(t,bad),retry:async()=>{const {data}=await sb.auth.getSession();show(data.session)}});
 const dup=DUPLICATES(sb,{...bridge,safeUrl:u=>safeUrl(u),isAdmin:()=>sec.isAdmin()});
