@@ -29,7 +29,7 @@ async function firmHtml(id){const l=keep(await q().eq('firm_id',id).order('start
 
 /* ---------- the Meetings page ---------- */
 let mine=true,page=null,st=null;
-const url=s=>new URL('book.html?k='+s,b.base).href;
+const url=s=>new URL(s,b.base).href;
 const connect=s=>s.can_meet?(s.error?`<div class="gmbar"><span>${esc(s.error)}</span><button class="btn" data-mtsync="1">Try again</button></div>`:''):`<div class="gmbar"><span>${s.connected?'Reconnect Google once so your meetings show here and your booking link works. Tick every box Google shows.':'Connect Google so your meetings show here and people can book time with you.'}</span><button class="btn pri" data-gmgo="1">${s.connected?'Reconnect':'Connect'} Google</button></div>`;
 const load=guard(async()=>{const now=new Date().toISOString(),own=x=>mine?x.eq('owner',me()):x;let s,next,past;
   [s,page,next,past]=await Promise.all([cal({action:'status'}),sb.from('booking_pages').select('*').eq('owner',me()).maybeSingle().then(ok),own(q().gt('ends_at',now)).order('starts_at').limit(200).then(ok),own(q().lt('ends_at',now)).order('starts_at',{ascending:false}).limit(60).then(ok)]);st=s;keep(next);keep(past);
@@ -55,6 +55,7 @@ function settings(){const nm=b.myName(),p=page||{slug:nm.toLowerCase().replace(/
    <div class="two">${sel('bkA','How far ahead',p.ahead_days,[[14,'2 weeks'],[30,'1 month'],[60,'2 months']])}${sel('bkX','Most in one day',p.per_day,[2,3,4,6,8].map(n=>[n,n+' bookings']))}</div><p class="late" id="bkE" role="alert" style="margin:0"></p>`,'Save',guard(async()=>{
     const v=i=>$(i).value,days={};for(let i=1;i<8;i++){if(!$('mdBody').querySelector(`[data-bkd="${i}"]`).checked)continue;const f=$('mdBody').querySelector(`[data-bkf="${i}"]`).value,t=$('mdBody').querySelector(`[data-bkt="${i}"]`).value;if(!f||!t||f>=t){$('bkE').textContent=`On ${DAYS[i-1]}, the end time needs to be after the start.`;return false}days[i]=[f,t]}
     if(!Object.keys(days).length){$('bkE').textContent='Choose at least one day.';return false}
+    if(['404','app','book','d','index','supabase','tools','vendor'].includes(v('bkS').trim().toLowerCase())){$('bkE').textContent='That ending is already used by the app. Choose another.';return false}
     const {error}=await sb.from('booking_pages').upsert({owner:me(),active:$('bkOn').checked,name:v('bkN').trim(),slug:v('bkS').trim().toLowerCase(),intro:v('bkI').trim()||null,minutes:+v('bkM'),place:v('bkP'),days,tz:v('bkZ'),notice_hours:+v('bkH'),gap_minutes:+v('bkG'),ahead_days:+v('bkA'),per_day:+v('bkX')});
     if(error){if(error.code==='23505'){$('bkE').textContent='Someone else uses that link ending. Choose another.';return false}throw error}
     bk=null;toast('Saved');load()}))}

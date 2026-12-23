@@ -10,7 +10,11 @@ const DAILY_CREDIT_CAP = 150; // team-wide, per 24 hours
 const COST = { email: 1, phone: 5 } as const;
 const PHONE_RANK = ["direct", "mobile", "work", "unknown"];
 
-Deno.serve(async (req) => {
+// The site answers on GitHub's address and on Links' own, so the reply names whichever one asked.
+const OURS = /^https:\/\/(links-global\.github\.io|[a-z0-9-]+\.linksglobalpartners\.com)$/;
+const serve = (h: (req: Request) => Promise<Response>) => Deno.serve(async (req) => { const r = await h(req), o = req.headers.get("Origin") ?? ""; if (OURS.test(o)) r.headers.set("Access-Control-Allow-Origin", o); r.headers.set("Vary", "Origin"); return r; });
+
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: u } = await sb.auth.getUser((req.headers.get("Authorization") || "").replace(/^Bearer /i, ""));

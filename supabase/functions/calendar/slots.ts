@@ -14,13 +14,22 @@ export function moment(date: string, time: string, tz: string) {
   return at;
 }
 export const nextDay = (d: string) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`; };
+// Bank holidays in England and Wales, with the weekday off when one falls on a weekend. Extra one-off days (a coronation, say) aren't known here.
+export function bankHolidays(y: number): Set<string> {
+  const day = (m: number, d: number) => new Date(Date.UTC(y, m - 1, d)), out = new Set<string>(), off = new Set<string>(), key = (d: Date) => d.toISOString().slice(0, 10);
+  const add = (d: Date) => { out.add(key(d)); while (d.getUTCDay() % 6 === 0 || off.has(key(d))) d.setUTCDate(d.getUTCDate() + 1); off.add(key(d)); out.add(key(d)); };
+  const mon = (d: Date, back = false) => { while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + (back ? -1 : 1)); return d; };
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114, em = Math.floor(n / 31), ed = n % 31 + 1; // Easter Sunday
+  add(day(1, 1)); add(day(em, ed - 2)); add(day(em, ed + 1)); add(mon(day(5, 1))); add(mon(day(5, 31), true)); add(mon(day(8, 31), true)); add(day(12, 25)); add(day(12, 26));
+  return out;
+}
 // busy: anything already in the calendar. booked: start times taken through the booking page, for the daily limit.
 export function slots(p: Page, busy: Span[], booked: number[], now: number): number[] {
   const out: number[] = [], len = p.minutes * MIN, gap = p.gap_minutes * MIN, step = Math.min(30, p.minutes) * MIN, first = now + p.notice_hours * 60 * MIN;
   let d = local(now, p.tz).date;
   for (let i = 0; i <= p.ahead_days; i++, d = nextDay(d)) {
     const h = p.days[String(new Date(d + "T12:00:00Z").getUTCDay() || 7)];
-    if (!h || booked.filter((b) => local(b, p.tz).date === d).length >= p.per_day) continue;
+    if (!h || (p.tz === "Europe/London" && bankHolidays(+d.slice(0, 4)).has(d)) || booked.filter((b) => local(b, p.tz).date === d).length >= p.per_day) continue;
     const end = moment(d, h[1], p.tz);
     for (let s = moment(d, h[0], p.tz); s + len <= end; s += step) if (s >= first && !busy.some(([a, b]) => a < s + len + gap && b > s - gap)) out.push(s);
   }
