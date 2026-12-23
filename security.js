@@ -64,4 +64,4 @@ $('v-security').addEventListener('click',async e=>{const x=e.target.closest('but
   if(d.active){const p=people.find(y=>y.email===d.active),on=d.to==='1';return ask(on?'Switch access back on?':'Switch off access?',`<p>${esc(p.email)} ${on?'will be able to sign in again.':'will be signed out everywhere and can\u2019t get back in. Their history stays.'}</p>`,on?'Switch on':'Switch off',()=>rpc('set_member',{p_email:p.email,p_role:p.role,p_active:on},'Saved'))}});
 $('v-security').addEventListener('change',async e=>{if(e.target.id==='sePerson'){person=e.target.value;rows=[];return loadLog()}const r=e.target.dataset.role;if(!r)return;const p=people.find(y=>y.email===r),{error}=await sb.rpc('set_member',{p_email:r,p_role:e.target.value,p_active:p.active});if(error)fail(error);else toast('Saved');load()});
 const refresh=async()=>{const {data}=await sb.rpc('my_access');if(data)acc=data};
-return {gate,load,log,exportCap:()=>acc.admin?Infinity:500,signedOut:()=>{session=null;panel(false)}}};
+return {gate,load,log,isAdmin:()=>!!acc.admin,exportCap:()=>acc.admin?Infinity:500,signedOut:()=>{session=null;panel(false)}}};

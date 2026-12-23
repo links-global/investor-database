@@ -39,7 +39,7 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 .existing{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(200,60,40,.08);border-left:3px solid #c0392b;font-size:14px}.existing a{color:#c0392b}
 .unproven{margin-top:18px;padding:10px 12px;border:1px dashed rgba(127,127,127,.4);border-radius:8px}.unproven summary{cursor:pointer;font-weight:600}
 </style>
-<link rel="stylesheet" href="crm.css?v=4">
+<link rel="stylesheet" href="crm.css?v=5">
 </head>
 <body>
 
@@ -124,6 +124,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
     <a href="#deals" data-v="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM9 7V4h6v3"/></svg>Our deals</a>
     <a href="#warm" data-v="warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg>Warm connections</a>
     <a href="#import" data-v="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Import</a>
+    <a href="#duplicates" data-v="duplicates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2"/></svg>Duplicates</a>
     <a href="#security" data-v="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Security</a>
     <div class="foot"><div id="whoami"></div><button id="signOut">Sign out</button></div>
   </nav>
@@ -326,6 +327,11 @@ td .sub{font-size:13px;color:var(--mute)}
   <div id="dealList" class="stack"></div>
 </section>
 
+<section id="v-duplicates" class="view hide" data-crm>
+  <div class="top"><div><h1>Duplicates</h1><p>Records that may be the same firm or person. Many firms share a name, so check before you merge.</p></div></div>
+  <div id="duBody"><p class="muted">Checking for duplicates…</p></div>
+</section>
+
 <section id="v-import" class="view hide">
   <div class="top"><div><h1>Import</h1><p>Add investors or contacts from a CSV file. Duplicates are matched on website or email and skipped.</p></div></div>
   <div class="panel stack" style="max-width:760px">
@@ -364,8 +370,9 @@ td .sub{font-size:13px;color:var(--mute)}
 <script src="vendor/papaparse-5.4.1.min.js"></script>
 <script src="crm-data.js?v=6"></script>
 <script src="crm.js?v=6"></script>
-<script src="security.js?v=2"></script>
+<script src="security.js?v=3"></script>
+<script src="duplicates.js?v=1"></script>
 <script src="linkedin.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

@@ -67,3 +67,5 @@ nav.side{overflow-y:auto}
 .qz .tk{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-weight:500}.qz .tk input{width:18px;height:18px;flex:none;margin:0}.qz small{color:var(--ink2)}
 #modal .panel{max-height:calc(100dvh - 32px);overflow:auto}
 .row.onraise{padding:12px 0;flex-wrap:wrap}.row.onraise .tx{flex:1 0 100%}
+.dpair{align-items:flex-start}.dside{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.dside .muted{font-size:13px}
+@media(max-width:600px){.dpair{flex-direction:column}.dpair .act{padding-left:0}}

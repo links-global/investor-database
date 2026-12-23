@@ -200,6 +200,9 @@ Deno.serve(async (req: Request) => {
   }
   const { data: u } = await sb.auth.getUser((req.headers.get("Authorization") || "").replace(/^Bearer /i, "")), email = u?.user?.email?.toLowerCase();
   if (!email || !u.user.email_confirmed_at || !email.endsWith(DOMAIN)) return reply({ error: "Please sign in again." }, 401);
+  // The database decides who is in: this also covers access that was switched off and a missing two-step code.
+  const { data: team } = await createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization")! } } }).rpc("is_team");
+  if (team !== true) return reply({ error: "Please sign in again." }, 401);
   const { data: acc } = await sb.from("gmail_accounts").select("*").eq("owner", email).maybeSingle();
   if (action === "status") return reply({ ready: !!(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET")), connected: !!acc, can_draft: canDraft(acc), last_sync: acc?.last_sync ?? null, reading: acc ? (await progress(sb, email))?.read ?? null : null, error: acc?.last_error ?? null });
   if (action === "start") {
