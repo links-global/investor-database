@@ -186,6 +186,41 @@ async function draft(sb: any, acc: any, email: string, input: any) {
   return { ok: true, sent: !!input.send, url: `https://mail.google.com/mail/?authuser=${encodeURIComponent(email)}#${input.send ? "sent" : "drafts"}${thread ? "/" + thread : ""}` };
 }
 
+// The Today list by email, for people who switched it on. It goes from their own Gmail to the same address, and nowhere else.
+const SITE = "https://meet.linksglobalpartners.com/#today";
+type Row = Record<string, string | null>;
+const many = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const day = (d: string | null) => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "";
+function morningText(l: any, today: string) {
+  const at = (x: Row) => [x.who, x.firm].filter(Boolean).join(", ");
+  const part = (t: string, rows: string[]) => rows.length ? { t, rows: rows.length > 10 ? [...rows.slice(0, 10), `and ${rows.length - 10} more`] : rows } : null;
+  return [
+    part("Meetings today", l.meetings.map((x: Row) => `${x.at} ${at(x)}`)),
+    part("Waiting to hear from you", [...l.answers.map((x: Row) => `${at(x)}: replied to your outreach`), ...l.missed.map((x: Row) => `${at(x)}: ${x.kind === "reply" ? "replied" : `read ${x.what}`} on ${day(x.on)}`)]),
+    part("Reminders due", l.reminders.map((x: Row) => `${x.title}${at(x) ? ` (${at(x)})` : ""}${x.due && x.due < today ? `, due ${day(x.due)}` : ""}`)),
+    part("Also on your list", [l.followups && many(l.followups, "follow-up") + " to approve", l.outreach && many(l.outreach, "outreach message") + " to send", l.linkedin && many(l.linkedin, "LinkedIn request") + " to send", l.agreements && many(l.agreements, "agreement") + " to chase", l.notes && many(l.notes, "meeting") + " without notes"].filter(Boolean) as string[]),
+  ].filter((x) => x !== null);
+}
+async function morning(sb: any, acc: any): Promise<{ ok?: true; empty?: true; error?: string }> {
+  if (!acc || !canDraft(acc)) return { error: "Connect Gmail first." };
+  const { data: l, error } = await sb.rpc("morning_list", { p_owner: acc.owner });
+  if (error) { console.error("morning list", error.message); return { error: "Your list couldn't be read. Please try again." }; }
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }), parts = morningText(l, today);
+  if (!parts.length) return { empty: true };
+  let rt = ""; try { rt = await open(acc.token); } catch { return { error: "Please connect Gmail again." }; }
+  const t = await token({ grant_type: "refresh_token", refresh_token: rt });
+  if (!t.ok) return { error: "Google didn't accept the connection. Please connect Gmail again." };
+  const end = "You switched this on in Links Capital Finder. To stop it, open Today and press Switch off.";
+  const text = parts.map((p) => `${p.t}\n${p.rows.map((r) => "- " + r).join("\n")}`).join("\n\n") + `\n\nOpen your list: ${SITE}\n\n${end}`;
+  const page = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#16202c;max-width:600px">${parts.map((p) => `<h2 style="font-size:16px;margin:20px 0 6px">${esc(p.t)}</h2><ul style="margin:0;padding-left:20px">${p.rows.map((r) => `<li style="margin:3px 0">${esc(r)}</li>`).join("")}</ul>`).join("")}<p style="margin:24px 0"><a href="${SITE}" style="background:#1f4fd8;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:bold">Open your list</a></p><p style="font-size:13px;color:#5b6878">${end}</p></div>`;
+  const mark = "links" + crypto.randomUUID().replace(/-/g, "");
+  const mime = `To: ${acc.owner}\r\nSubject: ${head("Your list for " + day(today))}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary="${mark}"\r\n\r\n` +
+    [["plain", text], ["html", page]].map(([k, v]) => `--${mark}\r\nContent-Type: text/${k}; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wide(v)}\r\n`).join("") + `--${mark}--`;
+  const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { Authorization: "Bearer " + t.j.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ raw: btoa(mime).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") }) });
+  if (!r.ok) { console.error("morning", r.status); return { error: "Gmail couldn't send it. Please try again." }; }
+  return { ok: true };
+}
+
 // The site answers on GitHub's address and on Links' own, so the reply names whichever one asked.
 const OURS = /^https:\/\/(links-global\.github\.io|[a-z0-9-]+\.linksglobalpartners\.com)$/;
 const serve = (h: (req: Request) => Promise<Response>) => Deno.serve(async (req) => { const r = await h(req), o = req.headers.get("Origin") ?? ""; if (OURS.test(o)) r.headers.set("Access-Control-Allow-Origin", o); r.headers.set("Vary", "Origin"); return r; });
@@ -202,6 +237,20 @@ serve(async (req) => {
     await Promise.all(due.map((a: any) => sync(sb, a).catch((e) => console.error(a.owner, String(e)))));
     return reply({ accounts: n });
   }
+  if (action === "morning_cron") {
+    const { data: k } = await sb.from("app_secrets").select("value").eq("name", "gmail_cron").single();
+    if (!k?.value || req.headers.get("x-cron-key") !== k.value) return reply({ error: "no" }, 401);
+    // The database picks who is due and marks them first. Anyone it fails for is unmarked, so the next run within the hour tries again.
+    const { data: due, error } = await sb.rpc("morning_claim");
+    if (error) { console.error("morning claim", error.message); return reply({ error: "no" }, 500); }
+    const sent = await Promise.all(((due ?? []) as string[]).map(async (owner) => {
+      const { data: a } = await sb.from("gmail_accounts").select("*").eq("owner", owner).maybeSingle();
+      const r = await morning(sb, a).catch((e) => { console.error("morning", String(e)); return { error: "failed" }; });
+      if ("error" in r && r.error) await sb.from("mail_settings").update({ morning_sent: null }).eq("owner", owner);
+      return "ok" in r;
+    }));
+    return reply({ sent: sent.filter(Boolean).length });
+  }
   const { data: u } = await sb.auth.getUser((req.headers.get("Authorization") || "").replace(/^Bearer /i, "")), email = u?.user?.email?.toLowerCase();
   if (!email || !u.user.email_confirmed_at || !email.endsWith(DOMAIN)) return reply({ error: "Please sign in again." }, 401);
   // The database decides who is in: this also covers access that was switched off and a missing two-step code.
@@ -216,6 +265,7 @@ serve(async (req) => {
     return reply({ url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env("GOOGLE_CLIENT_ID"), redirect_uri: SELF(), response_type: "code", scope: SCOPE, access_type: "offline", prompt: "consent", login_hint: email, state: s.state }) });
   }
   if (action === "sync") return acc ? reply(await sync(sb, acc)) : reply({ error: "Connect Gmail first." });
+  if (action === "morning") return reply(await morning(sb, acc));
   if (action === "draft") return reply(await draft(sb, acc, email, input));
   if (action === "disconnect") {
     if (acc) { try { await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: await open(acc.token) }) }); } catch { /* the stored copy is removed either way */ } await sb.from("gmail_accounts").delete().eq("owner", email); await sb.from("app_secrets").delete().eq("name", pkey(email)); }
