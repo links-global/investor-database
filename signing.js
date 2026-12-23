@@ -48,7 +48,7 @@ const pick=id=>{const c=hits.find(x=>x.id===id);if(c?.email)return mail(id);
  ask('Add their email address',field('sgE',esc(c.name)+'\u2019s email address','<input id="sgE" type="email" required maxlength="200">'),'Next',async()=>{const e=$('sgE').value.trim();if(!isMail(e)){toast('Check the email address');return false}
   const {error}=await sb.from('contacts').update({email:e}).eq('id',id);if(error){error.code==='23505'?toast('Somebody else in the app has that email address'):fail(error);return false}setTimeout(()=>mail(id))})};
 const add=guard(async()=>{const e=$('sgQ').value.trim(),n=$('sgNm').value.trim().replace(/\s+/g,' '),co=$('sgCo').value.trim(),src=b.me().email;if(n.length<2)return toast('Add their full name');if(!isMail(e))return toast('Check the email address');
- let f;const make=async(name,o={})=>sb.from('firms').insert({name,kind:'Investor',segment:['Added by team'],source:src,...o}).select('id').single();
+ let f;const make=async(name,o={})=>sb.from('firms').insert({name,segment:['Added by team'],source:src,...o}).select('id').single();
   if(co){const l=ok(await sb.from('firms').select('id').ilike('name',like(co)).limit(2));if(l.length>1)return toast('More than one firm has that name. Open the right one, add them there, then send it.');f=l[0]?.id||ok(await make(co)).id}
   else{let r=await make(n,{firm_type:'Private investor'});if(r.error?.code==='23505')r=await make(`${n} (${e})`,{firm_type:'Private investor'});f=ok(r).id}
   const c=ok(await sb.from('contacts').insert({firm_id:f,name:n,email:e,source:src}).select('id').single());b.close();mail(c.id)});
