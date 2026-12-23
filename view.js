@@ -20,7 +20,7 @@ function embed(u){try{const x=new URL(u),h=x.hostname.replace(/^www\./,'');let i
   if(h==='vimeo.com'){const v=x.pathname.match(/^\/(\d+)(?:\/(\w+))?/);if(v)return 'https://player.vimeo.com/video/'+v[1]+(v[2]?'?h='+v[2]:'')}
   if(h==='loom.com'){const v=x.pathname.match(/^\/share\/(\w+)/);if(v)return 'https://www.loom.com/embed/'+v[1]}
   if(h==='drive.google.com'){const v=x.pathname.match(/^\/file\/d\/([\w-]+)/);if(v)return 'https://drive.google.com/file/d/'+v[1]+'/preview'}}catch(_){}return null}
-(async()=>{const k=new URLSearchParams(location.search).get('k')||'';let d;
+(async()=>{const k=location.search.slice(1).split('&')[0];let d;
   try{d=await post({k,quiet:staff})}catch(_){return box('This page couldn\u2019t load. Please check your connection and refresh.')}
   if(!d.ok)return box(d.error||'This link isn\u2019t valid.');
   view=d.view;$('t').textContent=document.title=d.title;if(staff)$('s').textContent='Preview: views by Links staff aren\u2019t counted';

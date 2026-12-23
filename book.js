@@ -1,5 +1,7 @@
 // The page where an investor picks a time. See supabase/functions/calendar. It only ever receives free times, never the calendar.
-const API='https://mufmcxwekkpwwhbnlqgo.supabase.co/functions/v1/calendar',$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),K=Q.get('k'),M=Q.get('m');
+const API='https://mufmcxwekkpwwhbnlqgo.supabase.co/functions/v1/calendar',$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),M=Q.get('m');
+// Each person's link is just their name after the address. 404.html is this same page, so a new link works before it has a file of its own.
+const K=Q.get('k')||decodeURIComponent(location.pathname.split('/').pop()).replace(/\.html$/,'').toLowerCase();
 const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,...await r.json()}));
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k.startsWith('on')?e[k]=p[k]:k==='class'?e.className=p[k]:k in e&&typeof p[k]!=='string'?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c.filter(x=>x!=null&&x!==''));return e};
 let D=null,tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/London',day=null,mon=null,moving=!!M,old=null;
@@ -25,7 +27,7 @@ function details(s){const phone=D.page.place==='phone',fld=(id,l,p={})=>el('div'
     fld('name','Your name',{required:true,maxlength:'60',autocomplete:'name'}),fld('email','Email',{required:true,type:'email',maxlength:'160',autocomplete:'email'}),fld('firm','Firm',{maxlength:'80',autocomplete:'organization'}),phone?fld('phone','Number to call you on',{required:true,type:'tel',maxlength:'24',autocomplete:'tel'}):'',fld('note','Anything you\u2019d like to cover? (optional)',{big:true,maxlength:'600'}),
     el('div',{class:'hp','aria-hidden':'true'},el('label',{for:'website'},'Leave this empty'),el('input',{id:'website',tabindex:'-1',autocomplete:'off'})),err,el('div',{class:'row'},go,el('button',{type:'button',class:'btn plain',onclick:()=>pick()},'Change the time')));
   show(el('h2',{},'Your details'),line(s),form);$('name').focus()}
-const change=k=>el('p',{},el('a',{href:'book.html?m='+k,style:'color:#0a6b54;font-weight:600'},'Change the time or cancel'));
+const change=k=>el('p',{},el('a',{href:'book?m='+k,style:'color:#0a6b54;font-weight:600'},'Change the time or cancel'));
 function done(s,r){show(el('h2',{},'You\u2019re booked in'),line(s),el('p',{},`Google is sending an invitation to ${r.email}${D.page.place==='meet'?', with the link to join':''}.`),r.manage?change(r.manage):'')}
 function sure(s){const err=el('p',{class:'err',role:'alert'}),go=el('button',{class:'btn',type:'button',onclick:async()=>{go.disabled=true;let r;try{r=await post({m:M,start:s})}catch(_){r={error:'We couldn\u2019t reach the booking service. Please try again.'}}if(r.ok){old=s;return show(el('h2',{},'Your call has moved'),line(s),el('p',{},'Google is sending you the new time.'))}if(r.taken){D.slots=D.slots.filter(x=>x!==s);return pick(r.error)}err.textContent=r.error;go.disabled=false}},'Move the call');
   show(el('h2',{},'Move your call?'),el('p',{},'From'),line(old),el('p',{},'To'),line(s),err,el('div',{class:'row'},go,el('button',{type:'button',class:'btn plain',onclick:()=>pick()},'Choose another time')))}

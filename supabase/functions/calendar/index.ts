@@ -94,7 +94,7 @@ async function free(p: Page & { owner: string }, h: Record<string, string> | nul
 const clean = (s: unknown, n: number) => String(s ?? "").normalize("NFKC").replace(/[^\p{L}\p{M}\p{N} .,'’&()\-]/gu, " ").replace(/\.(?=\S)/g, ". ").replace(/\s+/g, " ").trim().slice(0, n);
 const note = (s: unknown, n: number) => String(s ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, n);
 const zone = (s: unknown) => { try { new Intl.DateTimeFormat("en", { timeZone: String(s) }); return String(s).slice(0, 60); } catch { return null; } };
-const describe = (p: any, mk: string) => `Need to change the time or cancel?\n${APP}book.html?m=${mk}`;
+const describe = (req: Request, mk: string) => { const o = req.headers.get("Origin") ?? ""; return `Need to change the time or cancel?\n${o !== ORIGIN && OURS.test(o) ? o + "/" : APP}book?m=${mk}`; };
 const NOPE = { error: "This booking page isn't available. Please ask your contact at Links Global Partners for a new link." };
 const GONE = "Sorry, that time has just been taken. Please choose another.";
 // Who is booking is kept only as a scrambled code, to stop one place filling the diary.
@@ -118,7 +118,7 @@ async function visitor(b: any, req: Request) {
     if (hold.error) return hold.error === "taken" ? reply({ error: GONE, taken: true }, 409) : hold.error === "limit" ? reply({ error: "That's as many bookings as we can take from here today. Please email your contact at Links Global Partners." }, 429) : reply(NOPE, 404);
     let e: any;
     try {
-      e = await google(h, "?conferenceDataVersion=1&sendUpdates=all", "POST", { summary: title, description: describe(p, hold.manage), start: { dateTime: iso(at), timeZone: p.tz }, end: { dateTime: iso(end), timeZone: p.tz }, attendees: [{ email, displayName: name }], guestsCanInviteOthers: true,
+      e = await google(h, "?conferenceDataVersion=1&sendUpdates=all", "POST", { summary: title, description: describe(req, hold.manage), start: { dateTime: iso(at), timeZone: p.tz }, end: { dateTime: iso(end), timeZone: p.tz }, attendees: [{ email, displayName: name }], guestsCanInviteOthers: true,
         ...(p.place === "meet" ? { conferenceData: { createRequest: { requestId: hold.manage, conferenceSolutionKey: { type: "hangoutsMeet" } } } } : { location: `${p.name} will call ${phone}` }) });
     } catch (x) { await sb.from("meetings").delete().eq("id", hold.id).eq("status", "held"); throw x; }
     recent.delete(p.owner);
@@ -164,7 +164,11 @@ async function create(email: string, acc: any, b: any) {
   recent.delete(email); await sb.rpc("meeting_status", { p_firm: f.id, p_contact: c?.id ?? null }); return { ok: true };
 }
 
-Deno.serve(async (req: Request) => {
+// The site answers on GitHub's address and on Links' own, so the reply names whichever one asked.
+const OURS = /^https:\/\/(links-global\.github\.io|[a-z0-9-]+\.linksglobalpartners\.com)$/;
+const serve = (h: (req: Request) => Promise<Response>) => Deno.serve(async (req) => { const r = await h(req), o = req.headers.get("Origin") ?? ""; if (OURS.test(o)) r.headers.set("Access-Control-Allow-Origin", o); r.headers.set("Vary", "Origin"); return r; });
+
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "no" }, 405);
   const text = await req.text(); if (text.length > 6000) return reply({ error: "no" }, 413);

@@ -181,7 +181,7 @@ const openDoc=guard(async id=>{curDoc=id;const d=await D.doc(id),live=d.links.fl
    ${n>1?`<div class="sec"><h3>Time spent on each page</h3><p class="muted" style="margin:0">Page ${top[0]} holds attention longest.</p><div class="pbars">${Array.from({length:n},(_,i)=>`<i style="height:${100*(pg[i+1]||0)/mx}%" title="Page ${i+1}: ${mins(pg[i+1]||0)}"></i>`).join('')}</div><div>${Array.from({length:n},(_,i)=>`<span>${n>24&&i%5?'':i+1}</span>`).join('')}</div></div>`:''}
    <div class="sec"><h3>Who has it</h3>${d.links.map(l=>{const v=l.views,s=v.reduce((a,x)=>a+x.seconds,0);return `<div class="row" style="padding:10px 0">${av(l.person||l.label||'Link')}<div class="tx" data-firm="${l.firm_id||''}"><b>${esc(l.person||l.label||'General link')}</b>${l.firm?', '+esc(l.firm):''}<div>${l.revoked?'Switched off':v.length?`${plural(v.length,'view')}, ${mins(s)}${Math.max(...v.map(x=>x.pct))?`, read ${Math.max(...v.map(x=>x.pct))}%`:''}, last ${ago(v[0].last_at)}`:'Not viewed yet, shared '+ago(l.created_at)}</div></div><div class="act">${l.revoked?'':`<button class="sbtn" data-cplink="${l.token}">Copy link</button>`}<button class="sbtn" data-rev="${l.token}" data-to="${l.revoked?0:1}">${l.revoked?'Switch on':'Switch off'}</button></div></div>`}).join('')||'<p class="muted">Nobody yet. Tick it when you write an email, or get a link to share yourself.</p>'}</div>`);
   $('drawer').classList.remove('hide')});
-const linkUrl=t=>new URL('view.html?k='+t,b.base).href;
+const linkUrl=t=>new URL('d?'+t,b.base).href;
 const copy=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m),()=>ask('Copy this link',`<input readonly value="${esc(t)}">`,'Done',()=>{}));
 
 /* ---------- team ---------- */

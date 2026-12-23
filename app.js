@@ -2,6 +2,8 @@
 {
 const SB_URL='https://mufmcxwekkpwwhbnlqgo.supabase.co', SB_KEY='sb_publishable_C_peVCxN8lEcohdvde52iQ_KD8RUyEJ', DOMAIN='@linksglobalpartners.com';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+// Sign-in emails always come back through this address, the one the sign-in service knows. GitHub passes it on to Links' own address.
+const HOME='https://links-global.github.io/investor-database/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUSES=['Not contacted','Emailed','In progress','Meeting booked','Data room','Passed','Existing relationship','Competitor'];
@@ -26,11 +28,11 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const emai
 $('lUp').onclick=async()=>{const email=$('lEmail').value.trim(),password=$('lPass').value;
   if(!okEmail(email))return lmsg('Please use your'+DOMAIN+' email.',1);
   if(password.length<8)return lmsg('Choose a password of at least 8 characters.',1);
-  const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:HOME}});
   if(error)return lmsg(error.message,1);
   lmsg(data.session?'Account created.':'Check your inbox and click the confirmation link, then come back here and sign in.')};
 $('lLink').onclick=async()=>{const email=$('lEmail').value.trim();if(!okEmail(email))return lmsg('Please use your'+DOMAIN+' email.',1);
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:HOME}});
   lmsg(error?error.message:'Sign-in link sent. Open it on this device.',!!error)};
 $('signOut').onclick=()=>sb.auth.signOut();
 // Supabase can't be called from inside this callback, so the check runs just after it.

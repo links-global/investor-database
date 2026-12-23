@@ -186,7 +186,11 @@ async function draft(sb: any, acc: any, email: string, input: any) {
   return { ok: true, sent: !!input.send, url: `https://mail.google.com/mail/?authuser=${encodeURIComponent(email)}#${input.send ? "sent" : "drafts"}${thread ? "/" + thread : ""}` };
 }
 
-Deno.serve(async (req: Request) => {
+// The site answers on GitHub's address and on Links' own, so the reply names whichever one asked.
+const OURS = /^https:\/\/(links-global\.github\.io|[a-z0-9-]+\.linksglobalpartners\.com)$/;
+const serve = (h: (req: Request) => Promise<Response>) => Deno.serve(async (req) => { const r = await h(req), o = req.headers.get("Origin") ?? ""; if (OURS.test(o)) r.headers.set("Access-Control-Allow-Origin", o); r.headers.set("Vary", "Origin"); return r; });
+
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method === "GET") return callback(new URL(req.url));
   const sb = admin(), input = await req.json().catch(() => ({})), { action } = input;

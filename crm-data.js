@@ -38,7 +38,7 @@ const D={
  gmail:()=>gm({action:'status'}),connect:()=>b.meet.connect(),draft:d=>gm({action:'draft',...d}),
  // The email's own record, plus a personal link for each document in it.
  async newEmail(e,docs){const {id}=ok(await sb.from('tracked_emails').insert(e).select('id').single());if(!docs.length)return {id,links:[]};
-  const l=ok(await sb.from('doc_links').insert(docs.map(d=>({doc_id:d.id,firm_id:e.firm_id,contact_id:e.contact_id,email_id:id}))).select('token,doc_id'));return {id,links:docs.map(d=>({title:d.title,url:new URL('view.html?k='+l.find(x=>x.doc_id===d.id).token,b.base).href}))}},
+  const l=ok(await sb.from('doc_links').insert(docs.map(d=>({doc_id:d.id,firm_id:e.firm_id,contact_id:e.contact_id,email_id:id}))).select('token,doc_id'));return {id,links:docs.map(d=>({title:d.title,url:new URL('d?'+l.find(x=>x.doc_id===d.id).token,b.base).href}))}},
  async dropEmail(id){await sb.from('doc_links').delete().eq('email_id',id);await sb.from('tracked_emails').delete().eq('id',id)},
  async docs(){const d=ok(await sb.from('crm_docs').select('id,title,kind,mime,size,url,path,allow_download,created_at,created_by,doc_links(token,contact_id,label,doc_views(last_at,seconds))').eq('archived',false).order('created_at',{ascending:false}));
   return d.map(x=>{const seen=x.doc_links.filter(l=>l.doc_views.some(v=>v.seconds>0)),t=seen.flatMap(l=>l.doc_views.map(v=>v.last_at)).sort();return {...x,links:x.doc_links.length,viewers:new Set(seen.map(l=>l.contact_id||l.token)).size,last_view:t.at(-1)}})},
