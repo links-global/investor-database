@@ -39,7 +39,7 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 .existing{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(200,60,40,.08);border-left:3px solid #c0392b;font-size:14px}.existing a{color:#c0392b}
 .unproven{margin-top:18px;padding:10px 12px;border:1px dashed rgba(127,127,127,.4);border-radius:8px}.unproven summary{cursor:pointer;font-weight:600}
 </style>
-<link rel="stylesheet" href="crm.css?v=10">
+<link rel="stylesheet" href="crm.css?v=11">
 </head>
 <body>
 
@@ -111,6 +111,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
     <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
     <a href="#investments" data-v="investments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg>Investments</a>
     <a href="#emails" data-v="emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Emails</a>
+    <a href="#outreach" data-v="outreach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Outreach</a>
     <a href="#linkedin" data-v="linkedin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13.5a3 3 0 0 1 5 0V17"/></svg>LinkedIn</a>
     <a href="#meetings" data-v="meetings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Meetings</a>
     <a href="#docs" data-v="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Documents</a>
@@ -197,6 +198,11 @@ td .sub{font-size:13px;color:var(--mute)}
   <div id="liNow" style="margin-bottom:18px"></div><div id="liRest"></div>
 </section>
 
+<section id="v-outreach" class="view hide" data-crm>
+  <div class="top"><div><h1>Introducer outreach</h1><p>Seven messages over three weeks to win a meeting with an adviser or introducer. You approve each one, and a reply stops the rest.</p></div><div class="segs" role="group" aria-label="What to show"><button data-obtab="todo" class="on" aria-pressed="true">To do</button><button data-obtab="people" aria-pressed="false">Everyone</button><button data-obtab="results" aria-pressed="false">Results</button><button data-obtab="wording" aria-pressed="false">Wording</button><button data-obtab="set" aria-pressed="false">Set-up</button></div></div>
+  <div id="obBody"><p class="muted">Loading…</p></div>
+</section>
+
 <section id="v-investments" class="view hide" data-crm>
   <div class="top"><div><h1>Investments</h1><p>What has been paid in, what is maturing, and the commission on it. These are records only: Links never holds client money.</p></div><div class="segs" role="group" aria-label="What to show"><button data-ivtab="list" class="on" aria-pressed="true">Investments</button><button data-ivtab="people" aria-pressed="false">Introducers</button><button data-ivtab="rates" aria-pressed="false">Rates</button></div></div>
   <div id="ivBody"><p class="muted">Loading…</p></div>
@@ -281,7 +287,7 @@ td .sub{font-size:13px;color:var(--mute)}
     <aside class="filters" id="people-filters" aria-label="Filters"></aside>
     <div>
       <div class="bar" style="grid-template-columns:minmax(0,1fr)"><div class="q"><label for="people-q">Search</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top:11px" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="people-q" type="search" placeholder="Name, title, firm or email"></div></div>
-      <div class="tools"><button class="btn filtbtn" data-filt="people">Filters</button><button class="btn" data-tolist="people" disabled>Add to list</button><button class="btn" id="mailSel" disabled>Email</button><button class="btn" id="liSel" disabled>LinkedIn</button><span class="muted" id="people-sel" role="status"></span><span class="sp"></span><select id="people-saved" aria-label="Saved searches"></select><button class="btn" data-save="people">Save search</button></div>
+      <div class="tools"><button class="btn filtbtn" data-filt="people">Filters</button><button class="btn" data-tolist="people" disabled>Add to list</button><button class="btn" id="mailSel" disabled>Email</button><button class="btn" id="liSel" disabled>LinkedIn</button><button class="btn" id="outSel" disabled>Introducer outreach</button><span class="muted" id="people-sel" role="status"></span><span class="sp"></span><select id="people-saved" aria-label="Saved searches"></select><button class="btn" data-save="people">Save search</button></div>
       <div class="active" id="people-active"></div>
       <div class="tbl"><table class="stack-t"><thead><tr><th style="width:40px"><input type="checkbox" data-all="people" aria-label="Select all on this page"></th><th>Person</th><th>Firm</th><th class="opt">Location</th><th>Email and phone</th><th>Status</th></tr></thead><tbody id="people-rows"></tbody></table>
         <div class="pager"><span id="people-count" role="status"></span><span><button class="btn" data-pg="-1" data-k="people">Previous</button> <button class="btn" data-pg="1" data-k="people">Next</button></span></div></div>
@@ -380,15 +386,16 @@ td .sub{font-size:13px;color:var(--mute)}
 
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/papaparse-5.4.1.min.js"></script>
-<script src="crm-data.js?v=11"></script>
+<script src="crm-data.js?v=12"></script>
 <script src="sequences.js?v=1"></script>
+<script src="outreach.js?v=1"></script>
 <script src="invest.js?v=3"></script>
-<script src="crm.js?v=11"></script>
-<script src="security.js?v=5"></script>
+<script src="crm.js?v=12"></script>
+<script src="security.js?v=6"></script>
 <script src="duplicates.js?v=2"></script>
 <script src="calls.js?v=1"></script>
 <script src="meetings.js?v=3"></script>
-<script src="linkedin.js?v=6"></script>
-<script src="app.js?v=14"></script>
+<script src="linkedin.js?v=7"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

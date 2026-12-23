@@ -57,7 +57,7 @@ nav.side{overflow-y:auto}
 @media(max-width:1100px){.crm-2{grid-template-columns:1fr}}
 @media(max-width:860px){nav.side .grp{display:none}nav.side .find{margin:0;padding:8px 10px;flex:none;width:auto}nav.side .find kbd{display:none}.tplg{grid-template-columns:1fr}}
 @media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) auto}.quick input:first-of-type{grid-column:1/-1}.row{flex-wrap:wrap;padding:12px 14px}.row .tx{flex:1 1 60%}.row .act{width:100%;padding-left:48px;flex-wrap:wrap}.block>header{flex-wrap:wrap}.block>header p{width:100%;order:3}}
-#modal .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){#modal .two{grid-template-columns:1fr}}
+.stack .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}@media(max-width:600px){.stack .two{grid-template-columns:1fr}}#modal .two{gap:10px}
 @media(max-width:600px){.rboard{grid-auto-columns:78vw;scroll-snap-type:x proximity}.rcol{scroll-snap-align:start}.stack-t td[data-l]{display:flex;justify-content:space-between;gap:12px;align-items:center}.stack-t td[data-l]:empty{display:none}.stack-t td[data-l]::before{content:attr(data-l);color:var(--ink2)}.stack-t td .meter{display:none}}
 .rcard footer span{white-space:nowrap}.rcard select{appearance:none;width:52px;flex:none;text-align:center;background:#fff;cursor:pointer}.rcard .pill{font-size:12px;padding-inline:7px;margin-left:0}.rcol h3{gap:6px}
 .rcard .av{width:22px;height:22px}.rcard footer{gap:5px}
@@ -84,3 +84,7 @@ nav.side{overflow-y:auto}
 .ivg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
 .lk{border:0;background:none;padding:0;font:inherit;font-weight:600;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:#c3cedb;text-underline-offset:3px}
 td .late{color:var(--warn);font-weight:600}.stack-t td[data-l]>div{text-align:right}@media(min-width:601px){.stack-t td[data-l]>div{text-align:left}}
+/* Introducer outreach */
+.obp{border-top:1px solid var(--line);padding:8px 0}.obp summary{cursor:pointer;font-weight:600}.obp .preview{margin-top:8px}.preview mark{background:#fff3d6;padding:0 3px;border-radius:4px}
+.obw{max-height:640px;overflow:auto}@media(max-width:600px){.obw{max-height:260px}}
+.stack .two:has(p),.stack .two:has(#obPh){align-items:start}
