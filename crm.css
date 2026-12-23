@@ -88,3 +88,5 @@ td .late{color:var(--warn);font-weight:600}.stack-t td[data-l]>div{text-align:ri
 .obp{border-top:1px solid var(--line);padding:8px 0}.obp summary{cursor:pointer;font-weight:600}.obp .preview{margin-top:8px}.preview mark{background:#fff3d6;padding:0 3px;border-radius:4px}
 .obw{max-height:640px;overflow:auto}@media(max-width:600px){.obw{max-height:260px}}
 .stack .two:has(p),.stack .two:has(#obPh){align-items:start}
+/* WhatsApp */
+.wabox{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:4px 0 10px}.wa{max-width:88%;background:#f1f4f8;border-radius:12px;padding:8px 12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.wa.out{align-self:flex-end;background:#e3f4ea}.wa small{display:block;margin-top:3px;color:var(--ink2);font-size:12.5px}
