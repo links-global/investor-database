@@ -15,8 +15,14 @@ const D={
   return {meet,seq,inv,out,agr,ev,box,tasks:t.map(flat),linkedin:cs.filter(queued).filter(p=>p.steps.some(s=>s.k==='li_connect'&&!s.done&&!s.skip&&s.due<=b.day())).length,steps:cs.filter(p=>!queued(p)).flatMap(p=>p.steps.filter(s=>!s.done&&!s.skip).slice(0,1).map(s=>({title:s.label,due:s.due,ch:s.ch,firm_id:p.firm_id,contact_id:p.contact_id,owner:p.created_by,firm:p.firms?.name,person:p.contacts?.name}))),missed:mine?missed.filter(m=>m.owner===me):missed,quiet,feed,warm:mine?warm.filter(m=>m.owner===me):warm}},
  missed:()=>rpc('crm_missed'),team:async d=>{const [r,x]=await Promise.all([rpc('crm_team_report',{p_days:d}),rpc('crm_team_pace',{p_days:d})]);return r.map(m=>({...m,...x.find(y=>y.owner===m.owner)}))},
  async setTarget(owner,n){n?ok(await sb.from('team_targets').upsert({owner,weekly_people:n,set_by:b.me().email,updated_at:new Date().toISOString()})):ok(await sb.from('team_targets').delete().eq('owner',owner))},people:()=>rpc('crm_team'),
- async addTask(t){ok(await sb.from('tasks').insert({title:t.title,due:t.due,firm_id:t.firm_id||null,contact_id:t.contact_id||null,...(t.owner?{owner:t.owner}:{}),...(t.done_at?{done_at:t.done_at}:{})}))},
+ async addTask(t){return ok(await sb.from('tasks').insert({title:t.title,due:t.due,firm_id:t.firm_id||null,contact_id:t.contact_id||null,...(t.owner?{owner:t.owner}:{}),...(t.done_at?{done_at:t.done_at}:{})}).select('id').single()).id},
+ async delTask(id){ok(await sb.from('tasks').delete().eq('id',id))},
  async setTask(id,u){ok(await sb.from('tasks').update(u).eq('id',id))},
+ // The soonest thing planned with each firm, for the pipeline cards: a reminder, a campaign step, a follow-up or a meeting.
+ async nextSteps(ids){const out=new Map(),put=(f,due,title)=>{const x=out.get(f);if(due&&(!x||due<x.due))out.set(f,{due,title})},day=t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+  for(let i=0;i<ids.length;i+=150){const some=ids.slice(i,i+150),[t,c,s,m]=await Promise.all([sb.from('tasks').select('firm_id,title,due').is('done_at',null).in('firm_id',some).then(ok),sb.from('campaigns').select('firm_id,steps').eq('status','active').in('firm_id',some).then(ok),sb.from('sequence_people').select('firm_id,due').eq('state','active').in('firm_id',some).then(ok),sb.from('meetings').select('firm_id,starts_at').eq('status','booked').gt('starts_at',new Date().toISOString()).in('firm_id',some).then(ok)]);
+   t.forEach(x=>put(x.firm_id,x.due,x.title));c.forEach(x=>{const n=x.steps.find(y=>!y.done&&!y.skip);if(n)put(x.firm_id,n.due,n.label)});s.forEach(x=>put(x.firm_id,x.due,'Follow-up email'));m.forEach(x=>put(x.firm_id,day(x.starts_at),'Meeting'))}
+  return out},
  raises:async()=>ok(await sb.from('products').select('id,name,brand').order('id')),
  raiseFirms:async p=>ok(await sb.from('raise_firms').select(RAISE+',firms(name)').eq('product_id',p).order('stage_since').limit(1000)).map(r=>({...r,firm:r.firms?.name||''})),
  async addRaise(ids,p,stage){ok(await sb.from('raise_firms').upsert(ids.map(f=>({product_id:p,firm_id:f,stage})),{onConflict:'product_id,firm_id',ignoreDuplicates:true}))},

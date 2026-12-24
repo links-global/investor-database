@@ -39,7 +39,7 @@ function draw(){$('sqL').innerHTML=steps.map((x,i)=>`<div class="sqstep"><b>${i+
 document.addEventListener('input',e=>{const d=e.target.dataset||{};if(d.sqd)steps[d.sqd].d=+e.target.value;if(d.sqt)steps[d.sqt].t=+e.target.value||null});
 document.addEventListener('submit',e=>{if(e.target.id!=='sqF')return;e.preventDefault();guard(async()=>{const v={name:$('sqN').value.trim(),steps:steps.map(s=>({d:Math.round(s.d),t:s.t})),updated_at:new Date().toISOString()};if(steps.some(s=>!tpls.some(t=>t.id===s.t)))return $('sqE').textContent='Choose a template for each follow-up.';
   const {data,error}=await(cur==='new'?sb.from('sequences').insert(v):sb.from('sequences').update(v).eq('id',cur)).select('id').single();if(error?.code==='23505')return $('sqE').textContent='There is already a sequence with that name.';cur=ok({data,error}).id;toast('Sequence saved');page()})()});
-const H={sqgo:v=>review([+v]),sqall:()=>review([...document.querySelectorAll('#tdMain [data-sqgo]')].map(x=>+x.dataset.sqgo)),
+const H={sqgo:v=>review([+v]),sqall:()=>review([...document.querySelectorAll('#v-today [data-sqgo]')].map(x=>+x.dataset.sqgo)),
  sqskip:async v=>{await act(+v,'skip');toast('Skipped. The next one is timed from today');b.reload()},sqagain:async v=>{await act(+v,'again');toast('Ready to write again. Delete the old draft in Gmail');b.reload()},
  sqstop:v=>{const p=seen.get(+v);ask('Stop following up?',`<p>${esc(p?.contacts?.name||'They')} won\u2019t come up again from this sequence.</p>`,'Stop',guard(async()=>{await act(+v,'stop');toast('Stopped');b.reload()}))},
  sqstart:v=>choose(v.split(',').map(Number)),sqpick:v=>{cur=v==='new'?'new':+v;return page()},sqadd:()=>{steps.push({d:7,t:tpls[0]?.id});draw()},sqrm:v=>{steps.splice(+v,1);draw()},

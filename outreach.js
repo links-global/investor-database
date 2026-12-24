@@ -45,7 +45,7 @@ function message(a,s,ch,link){const w=word(keyOf(a,s,ch),a.segment);if(!w)return
  return {subject:fill(s==='m3'&&recent?'Since we connected':w.subject||'Links Global Partners',v),body:fill(w.body,v)+(ch==='email'&&/^[mr]\d$/.test(s)?'\n\n'+fill(word('footer').body,v):'')}}
 const liUrl=a=>a.contacts.linkedin?safeUrl(a.contacts.linkedin):'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(a.contacts.name+' '+a.firms.name);
 const head=(t,sub)=>`<div style="display:flex;justify-content:space-between;gap:12px"><div><h2>${t}</h2><p class="muted" style="margin:4px 0 0">${sub}</p></div><button class="btn ghost" data-close aria-label="Close">\u2715</button></div>`;
-const drawer=h=>{$('drawerIn').onclick=null;$('drawerIn').onchange=null;$('drawerIn').innerHTML=h;$('drawer').classList.remove('hide');$('drawerIn').scrollTop=0},shut=()=>$('drawer').classList.add('hide');
+const drawer=h=>{$('drawerIn').onclick=null;$('drawerIn').onchange=null;$('drawerIn').innerHTML=h;$('drawer').classList.remove('hide');$('drawerIn').scrollTop=0},shut=()=>b.closePanel();
 const person=a=>[a.contacts.title,a.firms.name,country(a)].filter(Boolean).map(esc).join(', ');
 const get=async id=>{const a=ok(await sb.from('approaches').select(COLS).eq('id',id).maybeSingle());if(!a)throw new Error('This has been taken off. Refresh the page.');keep([a]);return a};
 const warnBox=l=>l.length?`<div class="warnbox" role="status">${l.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'';
