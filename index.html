@@ -8,23 +8,23 @@
 <title>Links Capital Finder</title>
 <meta name="description" content="Links Global Partners' private investor database: family offices, private equity and real estate investors, matched to the deals we raise for.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0f1b2d;--ink2:#4a5a70;--mute:#8592a6;--line:#e3e8ef;--bg:#f5f7fa;--card:#fff;--side:#0b1626;--side2:#14233a;--acc:#11a683;--acc2:#0c8569;--accbg:#e3f6f0;--warn:#c7531b;--chip:#eef2f7;--r:12px}
+:root{--ink:#142420;--ink2:#4b5a55;--mute:#61706b;--line:#e3e8e6;--bg:#fff;--card:#fff;--side:#0d4a3c;--side2:#185b4b;--acc:#12805c;--acc2:#0f6f50;--accbg:#e0f4e9;--warn:#c43d1c;--chip:#eef1f0;--r:18px;--mint:#cfeedd;--sun:#ffe69a;--lil:#dedcfb;--blue:#c9e4fb;--peach:#ffd3b8;--grey:#e2e5e4;--fill:#f3f4f4;--rail:120px;--tb:78px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+body{font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.01em}h1{font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--acc2)}
-.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 14px;font-weight:600;min-height:40px}
+.btn{border:0;background:#eef1f0;border-radius:12px;padding:9px 16px;font-weight:600;min-height:44px}
 .btn:disabled{opacity:.45;cursor:default}
-.btn:hover{border-color:#c9d2de}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
-.btn.ghost{background:transparent;border-color:transparent}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;font-size:16px;width:100%}
+.btn:hover{background:#e2e7e5}
+.btn.pri{background:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}.btn.ghost:hover{background:#eef1f0}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select,textarea{border:1px solid #cfd8d4;border-radius:12px;padding:9px 11px;background:#fff;font-size:16px;width:100%}
 textarea{min-height:90px;resize:vertical}
 label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 4px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);color:var(--ink2);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;white-space:nowrap}
@@ -39,21 +39,21 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 .existing{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(200,60,40,.08);border-left:3px solid #c0392b;font-size:14px}.existing a{color:#c0392b}
 .unproven{margin-top:18px;padding:10px 12px;border:1px dashed rgba(127,127,127,.4);border-radius:8px}.unproven summary{cursor:pointer;font-weight:600}
 </style>
-<link rel="stylesheet" href="crm.css?v=15">
+<link rel="stylesheet" href="crm.css?v=16">
 </head>
 <body>
 
 <style>
 #login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-#login .art{background:var(--side);color:#dce6f2;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+#login .art{background:var(--side);color:#e3f2ec;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 #login .art h1{font-size:44px;line-height:1.05;color:#fff;max-width:520px}
-#login .art p{max-width:460px;color:#9fb0c6;font-size:17px}
+#login .art p{max-width:460px;color:#b5d6ca;font-size:17px}
 #login .net{position:absolute;inset:auto -80px -60px auto;width:520px;opacity:.9}
 #login .form{display:flex;align-items:center;justify-content:center;padding:32px}
 #login .box{width:100%;max-width:380px}
 #login .box h2{font-size:26px;margin-bottom:6px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-family:"Inter Tight";font-size:17px;color:#fff}
-.logo i{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-style:normal;color:#fff;font-size:15px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-family:Figtree;font-size:17px;color:#fff}
+.logo i{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-style:normal;color:var(--side);font-size:20px}
 .stack>*+*{margin-top:12px}
 .msg{font-size:14px;padding:10px 12px;border-radius:9px;background:var(--accbg);color:var(--acc2)}
 .msg.err{background:#fde8e8;color:#b42323}
@@ -67,7 +67,7 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
       <p>Family offices, private equity and real estate investors worldwide, with who they've backed and who to call. Upload a fact sheet and see who fits.</p>
     </div>
     <p style="font-size:13px">Links Global Partners · internal use only</p>
-    <svg class="net" viewBox="0 0 520 420" aria-hidden="true"><g fill="none" stroke="#1f3655" stroke-width="1.2"><path d="M60 300 L180 210 L300 260 L420 150 L480 300 L300 260 M180 210 L250 90 L420 150 M60 300 L140 390 L300 260 L380 380 L480 300"/></g><g fill="#11a683"><circle cx="180" cy="210" r="7"/><circle cx="420" cy="150" r="9"/><circle cx="300" cy="260" r="12"/></g><g fill="#33507a"><circle cx="60" cy="300" r="5"/><circle cx="250" cy="90" r="6"/><circle cx="480" cy="300" r="6"/><circle cx="140" cy="390" r="5"/><circle cx="380" cy="380" r="6"/></g></svg>
+    <svg class="net" viewBox="0 0 520 420" aria-hidden="true"><g fill="none" stroke="#1d6350" stroke-width="1.2"><path d="M60 300 L180 210 L300 260 L420 150 L480 300 L300 260 M180 210 L250 90 L420 150 M60 300 L140 390 L300 260 L380 380 L480 300"/></g><g fill="#cfeedd"><circle cx="180" cy="210" r="7"/><circle cx="420" cy="150" r="9"/><circle cx="300" cy="260" r="12"/></g><g fill="#2f7d66"><circle cx="60" cy="300" r="5"/><circle cx="250" cy="90" r="6"/><circle cx="480" cy="300" r="6"/><circle cx="140" cy="390" r="5"/><circle cx="380" cy="380" r="6"/></g></svg>
   </div>
   <div class="form">
     <form class="box stack" id="loginForm">
@@ -87,57 +87,60 @@ label{font-size:13px;color:var(--ink2);font-weight:500;display:block;margin:0 0 
 </section>
 
 <style>
-#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
-nav.side{background:var(--side);color:#c6d3e3;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-nav.side .logo{margin:0 6px 22px}
-nav.side a{display:flex;align-items:center;gap:10px;color:#c6d3e3;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:500}
-nav.side a:hover{background:var(--side2)}
-nav.side a.on{background:var(--side2);color:#fff}
-nav.side a.on svg{color:var(--acc)}
-nav.side svg{width:18px;height:18px;flex:none}
-nav.side .foot{margin-top:auto;font-size:12.5px;color:#7f93ad;padding:10px 12px}
-nav.side .foot button{background:none;border:0;color:#c6d3e3;padding:4px 0;font-weight:600}
-main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
+#app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100%}
+main{padding:0 clamp(16px,2.6vw,36px) 48px;max-width:1500px;width:100%}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
-.top h1{font-size:30px}
+.top h1{font-size:34px;line-height:1.15}
 .top p{margin:4px 0 0;color:var(--ink2)}
-@media(max-width:860px){#app{grid-template-columns:1fr}nav.side{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:10px;z-index:20;gap:2px}nav.side .logo,nav.side .foot{display:none}nav.side a{padding:8px 10px;white-space:nowrap;font-size:14px;flex:none}main{padding:18px 14px 60px}.top h1{font-size:24px}}
+@media(max-width:860px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}main{padding:0 14px 48px}.top h1{font-size:28px}}
 </style>
 <div id="app" class="hide">
   <nav class="side" aria-label="Main">
-    <div class="logo"><i>L</i>Capital Finder</div>
-    <button class="find" data-find="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search<kbd>⌘K</kbd></button>
-    <button class="find send" data-sg="send:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4l6 6L9 21H3v-6zM12 6l6 6"/></svg>Send self-certification</button>
-    <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Today<span class="cnt hide" id="tdCount"></span></a>
-    <a href="#pipeline" data-v="pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
-    <a href="#investments" data-v="investments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg>Investments</a>
-    <a href="#emails" data-v="emails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Emails</a>
-    <a href="#outreach" data-v="outreach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Outreach</a>
-    <a href="#linkedin" data-v="linkedin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13.5a3 3 0 0 1 5 0V17"/></svg>LinkedIn</a>
-    <a href="#meetings" data-v="meetings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Meetings</a>
-    <a href="#docs" data-v="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>Documents</a>
-    <a href="#team" data-v="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Team</a>
-    <div class="grp">Find investors</div>
-    <a href="#firms" data-v="firms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Firms</a>
-    <a href="#people" data-v="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>People</a>
-    <a href="#introducers" data-v="introducers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11l3 3 7-7"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0"/></svg>Introducers</a>
-    <a href="#match" data-v="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h6l2-5 2 10 2-5h4"/></svg>Match a deal</a>
-    <a href="#backers" data-v="backers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 17v-7a3 3 0 0 1 6 0M7.500 13h6M8 17h8"/></svg>Who funded them</a>
-    <div class="grp">Organise</div>
-    <a href="#lists" data-v="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lists</a>
-    <a href="#deals" data-v="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM9 7V4h6v3"/></svg>Our deals</a>
-    <a href="#warm" data-v="warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg>Warm connections</a>
-    <a href="#import" data-v="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Import</a>
-    <a href="#duplicates" data-v="duplicates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2"/></svg>Duplicates</a>
-    <a href="#security" data-v="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Security</a>
-    <div class="foot"><div id="whoami"></div><button id="signOut">Sign out</button></div>
+    <div class="logo" aria-hidden="true"><i>L</i></div>
+    <div id="navMine"></div>
+    <button class="ni" id="navMore" aria-expanded="false" aria-controls="navAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button>
+    <button class="send" data-sg="send:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M9 14l2 2 4-4"/></svg>Send self-certification</button>
+    <a class="ni edit" href="#menu" data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg><span>Edit menu</span></a>
+    <div id="navAll" class="hide">
+     <div class="ng" data-g="Every day"><div class="grp">Every day</div>
+      <a href="#today" data-v="today"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Today</span><span class="cnt hide" id="tdCount"></span></a>
+      <a href="#pipeline" data-v="pipeline"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span>Pipeline</span></a>
+      <a href="#meetings" data-v="meetings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Meetings</span></a>
+      <a href="#investments" data-v="investments"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg><span>Investments</span></a>
+      <a href="#docs" data-v="docs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>Documents</span></a>
+      <a href="#team" data-v="team"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Team</span></a>
+     </div>
+     <div class="ng" data-g="Finding"><div class="grp">Finding</div>
+      <a href="#firms" data-v="firms"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Find investors</span></a>
+      <a href="#people" data-v="people"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg><span>People</span></a>
+      <a href="#introducers" data-v="introducers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11l3 3 7-7"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0"/></svg><span>Introducers</span></a>
+      <a href="#match" data-v="match"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h6l2-5 2 10 2-5h4"/></svg><span>Match a deal</span></a>
+      <a href="#backers" data-v="backers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 17v-7a3 3 0 0 1 6 0M7.500 13h6M8 17h8"/></svg><span>Who funded them</span></a>
+      <a href="#warm" data-v="warm"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3"/></svg><span>Warm connections</span></a>
+     </div>
+     <div class="ng" data-g="Reaching out"><div class="grp">Reaching out</div>
+      <a href="#emails" data-v="emails"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Emails</span></a>
+      <a href="#outreach" data-v="outreach"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg><span>Outreach</span></a>
+      <a href="#linkedin" data-v="linkedin"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13.5a3 3 0 0 1 5 0V17"/></svg><span>LinkedIn</span></a>
+     </div>
+     <div class="ng" data-g="Running things"><div class="grp">Running things</div>
+      <a href="#lists" data-v="lists"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Lists</span></a>
+      <a href="#deals" data-v="deals"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM9 7V4h6v3"/></svg><span>Our deals</span></a>
+      <a href="#import" data-v="import"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span>Import</span></a>
+      <a href="#duplicates" data-v="duplicates"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2"/></svg><span>Duplicates</span></a>
+      <a href="#security" data-v="security"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Security</span></a>
+     </div>
+     <div class="foot"><div id="whoami"></div><button id="signOut">Sign out</button></div>
+    </div>
   </nav>
   <main>
+  <div class="topbar" data-crm><button class="find" data-find="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search firms and people<kbd>⌘K</kbd></button>
+    <div class="addw"><button class="btn pri" id="addBtn" aria-expanded="false" aria-controls="addPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button><div id="addPop" class="hide"><button data-newrem="1">Reminder</button><button data-newfirm="1">Firm</button><button data-newfile="1">Document</button></div></div></div>
 
 <style>
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.stat b{display:block;font:700 26px/1.1 "Inter Tight";letter-spacing:-.02em}
+.stat b{display:block;font:700 26px/1.1 Figtree;letter-spacing:-.02em}
 .stat span{font-size:13px;color:var(--ink2)}
 .bar{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:14px}
 .bar .q{position:relative}
@@ -145,9 +148,9 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
 .bar .q input{padding-left:38px}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 table{width:100%;border-collapse:collapse}
-th{font-size:12.5px;font-weight:600;color:var(--ink2);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafbfd;white-space:nowrap}
-td{padding:11px 14px;border-bottom:1px solid #eef1f5;vertical-align:top}
-tbody tr{cursor:pointer}tbody tr:hover{background:#f8fafc}
+th{font-size:12.5px;font-weight:600;color:var(--ink2);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:#f7f9f8;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #edf1ef;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f5f8f7}
 td .nm{font-weight:600}
 .lnk{border:0;background:none;padding:0;text-align:left;font-weight:600}.lnk:hover{text-decoration:underline}.lnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 td .sub{font-size:13px;color:var(--mute)}
@@ -156,12 +159,12 @@ td .sub{font-size:13px;color:var(--mute)}
 
 .finder{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
 .filters{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px 14px}
-.filters details{border-bottom:1px solid #eef1f5;padding:10px 0}
+.filters details{border-bottom:1px solid #edf1ef;padding:10px 0}
 .filters summary{cursor:pointer;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px;list-style:none}
 .filters summary::-webkit-details-marker{display:none}
 .filters summary::after{content:"+";color:var(--mute);font-size:18px;line-height:1}.filters details[open] summary::after{content:"–"}
 .filters summary .n{margin-left:auto;background:var(--accbg);color:var(--acc2);border-radius:999px;padding:0 8px;font-size:12px}
-.filters .opts{margin-top:8px}.filters .opts.long{max-height:260px;overflow-y:scroll;border:1px solid #eef1f5;border-radius:8px;padding:2px 6px}
+.filters .opts{margin-top:8px}.filters .opts.long{max-height:260px;overflow-y:scroll;border:1px solid #edf1ef;border-radius:8px;padding:2px 6px}
 .ck{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:400;color:var(--ink);padding:5px 2px;margin:0;cursor:pointer}
 .ck input,td input[type=checkbox],th input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:var(--acc2);padding:0;margin:0}
 .filters .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -177,16 +180,15 @@ td .sub{font-size:13px;color:var(--mute)}
 .seg{text-transform:capitalize}
 .lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .filtbtn{display:none}
-.modal{position:fixed;inset:0;background:rgba(11,22,38,.45);display:grid;place-items:center;padding:16px;z-index:60}
+.modal{position:fixed;inset:0;background:rgba(13,40,33,.45);display:grid;place-items:center;padding:16px;z-index:60}
 .modal .panel{width:100%;max-width:420px}
 @media(max-width:1000px){.finder{grid-template-columns:1fr}.filters{display:none}.filters.open{display:block}.filtbtn{display:inline-block}}
 @media(max-width:1000px){.bar{grid-template-columns:1fr 1fr}.bar .q{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){table{font-size:13px}.stack-t thead{display:none}.stack-t tr{display:grid;padding:8px 4px;border-bottom:1px solid #eef1f5}.stack-t td{border:0;padding:3px 10px}.stack-t td.opt{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack-t thead{display:none}.stack-t tr{display:grid;padding:8px 4px;border-bottom:1px solid #edf1ef}.stack-t td{border:0;padding:3px 10px}.stack-t td.opt{display:none}}
 </style>
 <section id="v-today" class="view" data-crm>
   <div class="top"><div><h1 id="tdH">Today</h1><p id="tdP">Loading…</p></div><div class="segs" role="group" aria-label="Whose work to show"><button data-scope="mine" class="on" aria-pressed="true">Mine</button><button data-scope="all" aria-pressed="false">Everyone</button></div></div>
-  <div id="askBox"></div>
-  <div class="crm-2"><div><form class="quick" id="tdF"><input id="tdT" aria-label="New reminder" placeholder="Add a reminder" maxlength="300"><input id="tdD" type="date" aria-label="Date"><button class="btn pri">Add</button></form><div id="tdMain"></div></div><div id="tdFeed"></div></div>
+  <div id="tdMain"></div><div id="askBox"></div><div id="tdMore"></div><div id="tdFeed"></div>
 </section>
 
 <section id="v-emails" class="view hide" data-crm>
@@ -233,7 +235,7 @@ td .sub{font-size:13px;color:var(--mute)}
 </section>
 
 <section id="v-firms" class="view hide">
-  <div class="top"><div><h1 id="firmsH">Firms</h1><p id="firmsP">Search family offices, private equity, lenders and real estate investors worldwide.</p></div>
+  <div class="top"><div><h1 id="firmsH">Find investors</h1><p id="firmsP">Search family offices, private equity, lenders and real estate investors worldwide.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-export="firms">Export CSV</button><button class="btn pri" id="addFirm">Add firm</button></div></div>
   <div class="stats" id="stats"></div>
   <div id="regTabs" class="hide" role="group" aria-label="Regulation" style="display:flex;gap:6px;margin:-6px 0 14px"></div>
@@ -252,14 +254,14 @@ td .sub{font-size:13px;color:var(--mute)}
 <style>
 .match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:start}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.drop{border:2px dashed #cdd6e2;border-radius:var(--r);padding:26px 18px;text-align:center;background:#fafcfe;cursor:pointer}
+.drop{border:2px dashed #c3cfca;border-radius:var(--r);padding:26px 18px;text-align:center;background:#f7f9f8;cursor:pointer}
 .drop.over{border-color:var(--acc);background:var(--accbg)}
 .drop b{display:block;font-size:16px;margin-bottom:4px}
 .facet{margin-top:14px}
 .facet h3{font-size:14px;margin-bottom:6px}
-.res{display:flex;gap:14px;padding:14px 0;border-top:1px solid #eef1f5;cursor:pointer}
+.res{display:flex;gap:14px;padding:14px 0;border-top:1px solid #edf1ef;cursor:pointer}
 .res:first-child{border-top:0}
-.score{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 15px "Inter Tight";color:#fff;background:var(--acc)}
+.score{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 15px Figtree;color:#fff;background:var(--acc)}
 .res .why{font-size:13.5px;color:var(--ink2);margin-top:3px}
 .res .why span+span::before{content:" · ";color:var(--mute)}
 @media(max-width:1000px){.match{grid-template-columns:1fr}}
@@ -330,17 +332,22 @@ td .sub{font-size:13px;color:var(--mute)}
 
 <style>
 .board{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
-.col{background:#edf1f6;border-radius:var(--r);padding:10px;min-height:120px}
+.col{background:#f3f4f4;border-radius:var(--r);padding:10px;min-height:120px}
 .col h3{font-size:13.5px;display:flex;justify-content:space-between;margin:2px 4px 10px}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 .card b{display:block;font-size:14px}
 .card span{font-size:12.5px;color:var(--mute)}
 </style>
 <section id="v-pipeline" class="view hide" data-crm>
-  <div class="top"><div><h1>Pipeline</h1><p id="rHead"></p></div><div id="rPick"></div></div>
-  <div id="rBar"></div><div id="rStats"></div>
-  <div class="rboard" id="rBoard"></div>
+  <div class="top pipe"><h1>Pipeline</h1><div id="rPick"></div></div>
+  <div id="rBar"></div>
+  <div class="rboard" id="rBoard"></div><div id="rStrip"></div>
   <div class="board hide" id="allBoard"><div class="board" id="board" style="display:contents"></div></div>
+</section>
+
+<section id="v-menu" class="view hide" data-crm>
+  <div class="top"><div><h1>Your menu</h1><p>Drag pages into the order you want. Only you see these changes.</p></div><button class="btn" data-mnreset="1">Start again</button></div>
+  <div id="mnBody" class="mn"></div>
 </section>
 
 <section id="v-security" class="view hide" data-crm>
@@ -376,16 +383,16 @@ td .sub{font-size:13px;color:var(--mute)}
 </div>
 
 <style>
-.drawer{position:fixed;inset:0;background:rgba(11,22,38,.35);display:flex;justify-content:flex-end;z-index:50}
+.drawer{position:fixed;inset:0;background:rgba(13,40,33,.35);display:flex;justify-content:flex-end;z-index:50}
 .drawer .in{background:#fff;width:min(640px,100%);height:100%;overflow-y:auto;padding:24px;box-shadow:-10px 0 40px rgba(0,0,0,.12)}
 .drawer h2{font-size:24px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .sec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .sec h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.person{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5}
+.person{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf1ef}
 .person:last-child{border:0}
 .copy{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12.5px;font-weight:600}
-.log{font-size:14px;padding:8px 0;border-bottom:1px solid #eef1f5}
+.log{font-size:14px;padding:8px 0;border-bottom:1px solid #edf1ef}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60}
 </style>
 <div id="drawer" class="drawer hide" role="dialog" aria-modal="true"><div class="in" id="drawerIn"></div></div>
@@ -394,9 +401,9 @@ td .sub{font-size:13px;color:var(--mute)}
 
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="vendor/papaparse-5.4.1.min.js"></script>
-<script src="crm-data.js?v=16"></script>
-<script src="sequences.js?v=2"></script>
-<script src="outreach.js?v=5"></script>
+<script src="crm-data.js?v=17"></script>
+<script src="sequences.js?v=3"></script>
+<script src="outreach.js?v=6"></script>
 <script src="signdoc.js?v=1"></script>
 <script src="signing.js?v=6"></script>
 <script src="agreements.js?v=3"></script>
@@ -406,13 +413,14 @@ td .sub{font-size:13px;color:var(--mute)}
 <script src="whatsapp.js?v=1"></script>
 <script src="morning.js?v=2"></script>
 <script src="invest.js?v=4"></script>
-<script src="crm.js?v=21"></script>
+<script src="crm.js?v=22"></script>
 <script src="security.js?v=10"></script>
 <script src="duplicates.js?v=2"></script>
 <script src="calls.js?v=1"></script>
 <script src="meetings.js?v=4"></script>
 <script src="linkedin.js?v=7"></script>
 <script src="ask.js?v=1"></script>
-<script src="app.js?v=25"></script>
+<script src="shell.js?v=1"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
